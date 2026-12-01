@@ -1,5 +1,11 @@
 # Hermes Fleet Configuration
 type: ha-integration
+
+ha_integration:
+  domain: cloudflare_advanced
+  categories:
+    - computers_network.cloud_developer_tools
+    - computers_network.routers_network
 profile: full
 openhands:
   enabled: true
