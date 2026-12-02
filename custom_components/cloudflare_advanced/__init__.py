@@ -8,6 +8,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN, PLATFORMS
 from .coordinator import CloudflareAdvancedCoordinator
@@ -17,9 +18,17 @@ from .services import async_setup_services, async_unload_services
 _LOGGER = logging.getLogger(__name__)
 
 
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Set up Cloudflare Advanced integration services."""
+    async_setup_services(hass)
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Cloudflare Advanced from a config entry."""
     hass.data.setdefault(DOMAIN, {})
+    if not hass.services.has_service(DOMAIN, "purge_cache"):
+        async_setup_services(hass)
 
     coordinator = CloudflareAdvancedCoordinator(hass, entry)
 
@@ -35,9 +44,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Register update listener
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
-    # Setup services
-    async_setup_services(hass, coordinator)
-
     return True
 
 
@@ -52,6 +58,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id)
-        async_unload_services(hass)
+        if not hass.data[DOMAIN]:
+            async_unload_services(hass)
 
     return unload_ok

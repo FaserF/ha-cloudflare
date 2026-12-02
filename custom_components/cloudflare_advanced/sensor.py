@@ -203,7 +203,12 @@ class CloudflareWorkerSensor(
                 config_url = f"https://dash.cloudflare.com/{account_id}"
 
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -242,7 +247,12 @@ class CloudflareTurnstileSensor(
     def device_info(self) -> DeviceInfo:
         """Device info for Account level."""
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url="https://dash.cloudflare.com",
@@ -731,7 +741,12 @@ class CloudflareRegistrarDomainSensor(
                 config_url = f"https://dash.cloudflare.com/{account_id}"
 
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -754,7 +769,9 @@ class CloudflareImagesSensor(
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._stat_type = stat_type
-        self._attr_unique_id = f"images_stat_{stat_type}"
+        self._attr_unique_id = (
+            f"{coordinator.config_entry.entry_id}_images_stat_{stat_type}"
+        )
         self._attr_translation_key = f"images_{stat_type}"
         self._attr_has_entity_name = True
 
@@ -777,7 +794,12 @@ class CloudflareImagesSensor(
                 config_url = f"https://dash.cloudflare.com/{account_id}"
 
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -799,7 +821,9 @@ class CloudflareRatelimitSensor(
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._sensor_type = sensor_type
-        self._attr_unique_id = f"cloudflare_ratelimit_{sensor_type}"
+        self._attr_unique_id = (
+            f"{coordinator.config_entry.entry_id}_cloudflare_ratelimit_{sensor_type}"
+        )
         self._attr_translation_key = f"ratelimit_{sensor_type}"
         self._attr_has_entity_name = True
 
@@ -819,7 +843,12 @@ class CloudflareRatelimitSensor(
     def device_info(self) -> DeviceInfo:
         """Return device information."""
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url="https://dash.cloudflare.com",

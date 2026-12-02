@@ -494,7 +494,12 @@ class CloudflareGatewayRuleSwitch(
                 config_url = f"https://dash.cloudflare.com/{account_id}"
 
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -717,7 +722,12 @@ class CloudflareRegistrarAutoRenewSwitch(
                 config_url = f"https://dash.cloudflare.com/{account_id}"
 
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,
