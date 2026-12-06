@@ -4,21 +4,21 @@ A secure, production-ready Home Assistant integration for Cloudflare. Monitor zo
 
 ## ✨ Features
 
-- **Zone Analytics**: 
+- **Zone Analytics**:
   - **Requests**: Real-time traffic insights.
   - **Bandwidth**: Data transfer metrics (in Megabytes).
   - **Cache Ratio**: Monitor the percentage of cached vs. uncached bandwidth (bytes).
   - **Threats Blocked**: See how many malicious requests were prevented.
   - **Unique Visitors**: Track visitor metrics.
   - **Certificate Expiration**: Monitor edge certificate expiry dates.
-- **Zero Trust & Tunnels**: 
+- **Zero Trust & Tunnels**:
   - **Tunnel Status**: Monitor status (Connected/Healthy) for Cloudflare Tunnels.
   - **Details**: Track active connection counts and connector daemon versions.
   - **Gateway Policies**: Toggle Zero Trust DNS/HTTP policies on or off.
   - **Load Balancer Pools**: View health diagnostics for origin server distributions.
   - **Registrar Domains**: Track the expiration date of domains registered via Cloudflare.
   - **DMARC / DKIM / SPF**: Real-time status sensors to verify DNS email security records.
-- **Access Applications, Edge Workers & Pages**: 
+- **Access Applications, Edge Workers & Pages**:
   - **Access Apps**: Monitor active statuses for protected assets.
   - **Workers Deployment**: Get uptime diagnostics for deployed Cloudflare Workers.
   - **Pages Deployment**: Track the live deployment state of Cloudflare Pages.
