@@ -19,5 +19,5 @@ permissions:
 
 jobs:
   bot:
-    uses: FaserF/repo-template/.github/workflows/reusable-hermes-bot.yml@v1.3.5
+    uses: FaserF/repo-template/.github/workflows/reusable-hermes-bot.yml@v1.3.6
     secrets: inherit
