@@ -1,0 +1,4 @@
+# Cloudflare Dashboard returns 403 Forbidden to automated link checkers (bot protection)
+^https://dash\.cloudflare\.com/
+# External redirect target currently returns 404
+^https://fabiseitz\.de/go/ha-router$
