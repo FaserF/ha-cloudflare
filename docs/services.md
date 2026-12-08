@@ -2,7 +2,7 @@
 
 The integration provides powerful actions for deployment management.
 
-## `cloudflare_advanced.purge_cache`
+## `cloudflare.purge_cache`
 
 Purges files stored on edge cache layers.
 
@@ -10,7 +10,7 @@ Purges files stored on edge cache layers.
 - **`purge_everything`**: (Optional) Clears all cached elements if True (default: `true`).
 - **`files`**: (Optional) Specify exact asset URLs to selectively wipe.
 
-## `cloudflare_advanced.update_dns_record`
+## `cloudflare.update_dns_record`
 
 Updates IP targets.
 
@@ -20,7 +20,7 @@ Updates IP targets.
 - **`type`**: (Required) Protocol format (`A`, `CNAME`, `AAAA`).
 - **`content`**: (Required) Upstream destination.
 
-## `cloudflare_advanced.create_dns_record`
+## `cloudflare.create_dns_record`
 
 Constructs completely new entries.
 

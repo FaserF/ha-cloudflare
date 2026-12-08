@@ -15,5 +15,5 @@ This integration is available via the official Home Assistant **Marketplace** (H
 ## Manual Installation
 
 1. Download the latest release from the [Releases page](https://github.com/FaserF/ha-cloudflare/releases).
-2. Extract the `custom_components/cloudflare_advanced` folder into your Home Assistant's `custom_components` directory.
+2. Extract the `custom_components/cloudflare` folder into your Home Assistant's `custom_components` directory.
 3. Restart Home Assistant.

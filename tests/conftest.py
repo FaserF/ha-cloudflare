@@ -146,6 +146,8 @@ ha_mocks = [
     "homeassistant.data_entry_flow",
     "homeassistant.helpers.selector",
     "homeassistant.helpers.device_registry",
+    "homeassistant.helpers.issue_registry",
+    "homeassistant.helpers.typing",
 ]
 for mock_name in ha_mocks:
     mock_submodule(mock_name)
@@ -155,7 +157,7 @@ for mock_name in ha_mocks:
 def mock_setup_entry() -> Generator[AsyncMock]:
     """Override async_setup_entry."""
     with patch(
-        "custom_components.cloudflare_advanced.async_setup_entry", return_value=True
+        "custom_components.cloudflare.async_setup_entry", return_value=True
     ) as mock_setup_entry:
         yield mock_setup_entry
 
@@ -164,7 +166,7 @@ def mock_setup_entry() -> Generator[AsyncMock]:
 def mock_api_client() -> Generator[AsyncMock]:
     """Mock the CloudflareApiClient."""
     with patch(
-        "custom_components.cloudflare_advanced.api.CloudflareApiClient", autospec=True
+        "custom_components.cloudflare.api.CloudflareApiClient", autospec=True
     ) as mock_client:
         client = mock_client.return_value
         client.verify_auth = AsyncMock(return_value=True)

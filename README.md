@@ -2,11 +2,11 @@
 
 <!-- ha-marketplace:exclude-start -->
 [![GitHub Release](https://img.shields.io/github/release/FaserF/ha-cloudflare.svg?style=flat-square)](https://github.com/FaserF/ha-cloudflare/releases)
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-cloudflare/latest/cloudflare_advanced.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-cloudflare/releases)
+[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-cloudflare/latest/cloudflare.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-cloudflare/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-cloudflare.svg?style=flat-square)](LICENSE)
 [![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
 [![Documentation](https://img.shields.io/badge/docs-Material--MkDocs-blue.svg?style=flat-square)](https://faserf.github.io/ha-cloudflare/)
-[![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=cloudflare_advanced)
+[![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=cloudflare)
 [![CI Orchestrator](https://github.com/FaserF/ha-cloudflare/actions/workflows/ci-orchestrator.yml/badge.svg)](https://github.com/FaserF/ha-cloudflare/actions/workflows/ci-orchestrator.yml)
 <!-- ha-marketplace:exclude-end -->
 
@@ -104,7 +104,7 @@ This integration is available via the official Home Assistant **Marketplace** (H
 ### Manual Installation
 
 1. Download the latest release from the [Releases page](https://github.com/FaserF/ha-cloudflare/releases).
-2. Extract the `custom_components/cloudflare_advanced` folder into your Home Assistant's `custom_components` directory.
+2. Extract the `custom_components/cloudflare` folder into your Home Assistant's `custom_components` directory.
 3. Restart Home Assistant.
 <!-- ha-marketplace:exclude-end -->
 
@@ -159,7 +159,7 @@ Ensure your generated API Token follows the **Principle of Least Privilege**. Gr
 
 The integration provides powerful actions for deployment management.
 
-### `cloudflare_advanced.purge_cache`
+### `cloudflare.purge_cache`
 
 Purges files stored on edge cache layers.
 
@@ -167,7 +167,7 @@ Purges files stored on edge cache layers.
 - **`purge_everything`**: (Optional) Clears all cached elements if True (default: `true`).
 - **`files`**: (Optional) Specify exact asset URLs to selectively wipe.
 
-### `cloudflare_advanced.update_dns_record`
+### `cloudflare.update_dns_record`
 
 Updates IP targets.
 
@@ -177,7 +177,7 @@ Updates IP targets.
 - **`type`**: (Required) Protocol format (`A`, `CNAME`, `AAAA`).
 - **`content`**: (Required) Upstream destination.
 
-### `cloudflare_advanced.create_dns_record`
+### `cloudflare.create_dns_record`
 
 Constructs completely new entries.
 

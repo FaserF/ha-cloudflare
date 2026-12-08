@@ -22,7 +22,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the sensor platform."""
-    coordinator: CloudflareAdvancedCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator: CloudflareAdvancedCoordinator = entry.runtime_data
     entities: list[SensorEntity] = []
 
     # Add Zone Analytics Sensors

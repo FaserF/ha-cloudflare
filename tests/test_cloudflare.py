@@ -4,14 +4,14 @@ from unittest.mock import patch
 
 import pytest
 
-from custom_components.cloudflare_advanced.const import DOMAIN
+from custom_components.cloudflare.const import DOMAIN
 
 
 @pytest.mark.asyncio
 @pytest.mark.skip(reason="Failing due to incomplete HomeAssistant mocks")
 async def test_config_flow_token(hass, mock_api_client) -> None:
     """Test successful config flow using an API Token."""
-    from custom_components.cloudflare_advanced.config_flow import (
+    from custom_components.cloudflare.config_flow import (
         CloudflareAdvancedConfigFlow,
     )
 
@@ -40,7 +40,7 @@ async def test_config_flow_token(hass, mock_api_client) -> None:
 @pytest.mark.skip(reason="Failing due to incomplete HomeAssistant mocks")
 async def test_config_flow_legacy(hass, mock_api_client) -> None:
     """Test successful config flow using Email + API Key."""
-    from custom_components.cloudflare_advanced.config_flow import (
+    from custom_components.cloudflare.config_flow import (
         CloudflareAdvancedConfigFlow,
     )
 
@@ -66,7 +66,7 @@ async def test_integration_setup(hass, mock_api_client) -> None:
     """Test full integration setup."""
     from homeassistant.config_entries import ConfigEntry
 
-    from custom_components.cloudflare_advanced import async_setup_entry
+    from custom_components.cloudflare import async_setup_entry
 
     entry = ConfigEntry()
     entry.data = {
@@ -182,7 +182,7 @@ async def test_new_features(hass, mock_api_client) -> None:
     """Test the newly added features (binary sensors, switches, sensors)."""
     from unittest.mock import AsyncMock, MagicMock
 
-    from custom_components.cloudflare_advanced.coordinator import (
+    from custom_components.cloudflare.coordinator import (
         CloudflareAdvancedCoordinator,
     )
 
@@ -196,7 +196,7 @@ async def test_new_features(hass, mock_api_client) -> None:
     entry.entry_id = "entry_123"
 
     with patch(
-        "custom_components.cloudflare_advanced.coordinator.async_get_clientsession"
+        "custom_components.cloudflare.coordinator.async_get_clientsession"
     ):
         coordinator = CloudflareAdvancedCoordinator(hass, entry)
 
@@ -251,7 +251,7 @@ async def test_new_features(hass, mock_api_client) -> None:
     }
 
     # 1. Test DMARC/DKIM/SPF Binary Sensors
-    from custom_components.cloudflare_advanced.binary_sensor import (
+    from custom_components.cloudflare.binary_sensor import (
         CloudflareZoneDkimBinarySensor,
         CloudflareZoneDmarcBinarySensor,
         CloudflareZoneSpfBinarySensor,
@@ -282,7 +282,7 @@ async def test_new_features(hass, mock_api_client) -> None:
     )
 
     # 2. Test DNS Proxy Switch
-    from custom_components.cloudflare_advanced.switch import (
+    from custom_components.cloudflare.switch import (
         CloudflareDnsRecordProxySwitch,
     )
 
@@ -322,7 +322,7 @@ async def test_new_features(hass, mock_api_client) -> None:
     )
 
     # 3. Test Cache Ratio and Top Threat Country Sensors
-    from custom_components.cloudflare_advanced.sensor import (
+    from custom_components.cloudflare.sensor import (
         CloudflareCacheRatioSensor,
         CloudflareTopThreatCountrySensor,
     )
@@ -345,7 +345,7 @@ async def test_new_features(hass, mock_api_client) -> None:
     assert threat_sensor.extra_state_attributes["country_counts"]["Germany"] == 1
 
     # 4. Test CloudflareTunnelSensor
-    from custom_components.cloudflare_advanced.sensor import CloudflareTunnelSensor
+    from custom_components.cloudflare.sensor import CloudflareTunnelSensor
 
     coordinator.data["tunnels"] = [
         {"id": "tunnel_123", "name": "my_tunnel", "status": "healthy"}
@@ -362,3 +362,123 @@ async def test_new_features(hass, mock_api_client) -> None:
     coordinator.data["tunnels"][0]["status"] = "down"
     assert tunnel_sensor.native_value == "down"
     assert tunnel_sensor.icon == "mdi:cloud-off-outline"
+
+
+@pytest.mark.asyncio
+async def test_migrate_core_cloudflare_entry(hass) -> None:
+    """Test migrating an official Core Cloudflare v1 entry to v2."""
+    from unittest.mock import AsyncMock, MagicMock
+
+    from custom_components.cloudflare import async_migrate_entry
+
+    entry = MagicMock()
+    entry.entry_id = "core_1"
+    entry.title = "example.com"
+    entry.version = 1
+    entry.data = {
+        "api_token": "core_tok",
+        "zone": "example.com",
+        "records": ["home.example.com"],
+    }
+
+    mock_client = MagicMock()
+    mock_client.get_zones = AsyncMock(
+        return_value=[{"id": "zone_123", "name": "example.com"}]
+    )
+    mock_client.get_dns_records = AsyncMock(
+        return_value=[
+            {"id": "rec_123", "name": "home.example.com", "type": "A"},
+            {"id": "rec_other", "name": "mail.example.com", "type": "MX"},
+        ]
+    )
+
+    with (
+        patch(
+            "custom_components.cloudflare.async_get_clientsession",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.cloudflare.CloudflareApiClient",
+            return_value=mock_client,
+        ),
+    ):
+        hass.config_entries.async_update_entry = MagicMock()
+        assert await async_migrate_entry(hass, entry) is True
+        hass.config_entries.async_update_entry.assert_called_once()
+        _, kwargs = hass.config_entries.async_update_entry.call_args
+        assert kwargs["version"] == 2
+        assert kwargs["data"] == {
+            "zones": ["zone_123"],
+            "enable_ddns": True,
+            "api_token": "core_tok",
+            "records": ["rec_123"],
+        }
+
+
+@pytest.mark.asyncio
+async def test_migrate_core_cloudflare_entry_api_error(hass) -> None:
+    """Test Core Cloudflare migration returns False on transient API error."""
+    from unittest.mock import AsyncMock, MagicMock
+
+    from custom_components.cloudflare import async_migrate_entry
+    from custom_components.cloudflare.exceptions import CloudflareError
+
+    entry = MagicMock()
+    entry.entry_id = "core_2"
+    entry.title = "example.com"
+    entry.version = 1
+    entry.data = {"api_token": "core_tok", "zone": "example.com", "records": []}
+
+    mock_client = MagicMock()
+    mock_client.get_zones = AsyncMock(side_effect=CloudflareError("timeout"))
+
+    with (
+        patch(
+            "custom_components.cloudflare.async_get_clientsession",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.cloudflare.CloudflareApiClient",
+            return_value=mock_client,
+        ),
+    ):
+        assert await async_migrate_entry(hass, entry) is False
+
+
+@pytest.mark.asyncio
+async def test_migrate_legacy_domain_entries(hass) -> None:
+    """Test automatic migration of orphaned cloudflare_advanced entries."""
+    from unittest.mock import AsyncMock, MagicMock
+
+    from custom_components.cloudflare import _async_migrate_legacy_domain_entries
+    from custom_components.cloudflare.const import LEGACY_DOMAIN
+
+    legacy_entry = MagicMock()
+    legacy_entry.entry_id = "legacy_1"
+    legacy_entry.title = "Cloudflare (Main)"
+    legacy_entry.unique_id = "zone_123"
+    legacy_entry.data = {"api_token": "tok", "zones": ["zone_123"]}
+    legacy_entry.options = {"update_interval": 1800}
+
+    created_entry = MagicMock()
+    created_entry.entry_id = "new_1"
+
+    def _entries_for_domain(domain_name: str):
+        if domain_name == LEGACY_DOMAIN:
+            return [legacy_entry]
+        return []
+
+    hass.config_entries.async_entries = MagicMock(side_effect=_entries_for_domain)
+    hass.config_entries.async_remove = AsyncMock()
+    hass.config_entries.flow = MagicMock()
+    hass.config_entries.flow.async_init = AsyncMock(
+        return_value={"type": "create_entry", "result": created_entry}
+    )
+
+    with patch(
+        "custom_components.cloudflare.async_create_legacy_domain_repair"
+    ) as mock_repair:
+        await _async_migrate_legacy_domain_entries(hass)
+        hass.config_entries.flow.async_init.assert_awaited_once()
+        hass.config_entries.async_remove.assert_awaited_once_with("legacy_1")
+        mock_repair.assert_called_once_with(hass, "new_1")

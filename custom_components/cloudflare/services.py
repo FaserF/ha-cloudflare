@@ -57,12 +57,20 @@ CREATE_DNS_RECORD_SCHEMA = vol.Schema(
 )
 
 
+def _get_coordinators(hass: HomeAssistant) -> list[CloudflareAdvancedCoordinator]:
+    """Return all active Cloudflare coordinators from loaded config entries."""
+    return [
+        entry.runtime_data
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        if getattr(entry, "runtime_data", None) is not None
+    ]
+
+
 def _get_coordinator_for_zone(
     hass: HomeAssistant, zone_id: str
 ) -> CloudflareAdvancedCoordinator:
     """Resolve the coordinator owning the given zone_id."""
-    coordinators: dict[str, CloudflareAdvancedCoordinator] = hass.data.get(DOMAIN, {})
-    for coordinator in coordinators.values():
+    for coordinator in _get_coordinators(hass):
         if zone_id in (coordinator.data or {}).get("zones", {}):
             return coordinator
     raise HomeAssistantError(
@@ -144,7 +152,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def async_handle_update_records(call: ServiceCall) -> None:
         """Handle update records service (trigger DDNS)."""
         _LOGGER.info("Triggering Cloudflare DDNS update")
-        for coordinator in list(hass.data.get(DOMAIN, {}).values()):
+        for coordinator in _get_coordinators(hass):
             await coordinator.async_request_refresh()
 
     hass.services.async_register(

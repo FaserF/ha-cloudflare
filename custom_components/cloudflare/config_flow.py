@@ -26,6 +26,7 @@ from .const import (
     CONF_UPDATE_INTERVAL,
     CONF_ZONES,
     DOMAIN,
+    LEGACY_DOMAIN,
 )
 from .exceptions import CloudflareError
 
@@ -73,7 +74,7 @@ def get_permissions_summary(probe_results: dict[str, bool]) -> str:
 class CloudflareAdvancedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Cloudflare Advanced."""
 
-    VERSION = 1
+    VERSION = 2
 
     @staticmethod
     @callback
@@ -95,11 +96,40 @@ class CloudflareAdvancedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._token_info: dict[str, Any] = {}
         self._probe_results: dict[str, bool] = {}
 
+    async def async_step_import(
+        self, import_data: dict[str, Any]
+    ) -> config_entries.ConfigFlowResult:
+        """Import a legacy cloudflare_advanced config entry."""
+        unique_id = import_data.get("unique_id")
+        if unique_id:
+            await self.async_set_unique_id(unique_id)
+            self._abort_if_unique_id_configured()
+
+        title = str(import_data.get("title") or "Cloudflare Advanced")
+        data = dict(import_data.get("data") or {})
+        options = dict(import_data.get("options") or {})
+        return self.async_create_entry(title=title, data=data, options=options)
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
         """Handle the initial step."""
         errors: dict[str, str] = {}
+
+        if user_input is None:
+            legacy_entries = self.hass.config_entries.async_entries(LEGACY_DOMAIN)
+            if legacy_entries:
+                legacy_entry = legacy_entries[0]
+                if legacy_entry.unique_id:
+                    await self.async_set_unique_id(legacy_entry.unique_id)
+                    self._abort_if_unique_id_configured()
+                result = self.async_create_entry(
+                    title=legacy_entry.title,
+                    data=dict(legacy_entry.data),
+                    options=dict(legacy_entry.options),
+                )
+                await self.hass.config_entries.async_remove(legacy_entry.entry_id)
+                return result
 
         if user_input is not None:
             auth_type = user_input.get("auth_type")
@@ -238,7 +268,7 @@ class CloudflareAdvancedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 unique_id = (
                     self._selected_zone_ids[0]
                     if self._selected_zone_ids
-                    else "cloudflare_advanced_entry"
+                    else "cloudflare_entry"
                 )
                 await self.async_set_unique_id(unique_id)
                 self._abort_if_unique_id_configured()
@@ -459,7 +489,7 @@ class CloudflareAdvancedOptionsFlowHandler(config_entries.OptionsFlow):
             self._options.update(user_input)
             return self.async_create_entry(title="", data=self._options)
 
-        coordinator = self.hass.data[DOMAIN][self.config_entry.entry_id]
+        coordinator = self.config_entry.runtime_data
         client = coordinator.client
 
         selected_zone_ids = self.config_entry.data.get(CONF_ZONES, [])
