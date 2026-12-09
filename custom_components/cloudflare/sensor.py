@@ -5,8 +5,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfInformation, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -41,7 +46,8 @@ async def async_setup_entry(
             CloudflareAnalyticsSensor(coordinator, zone_id, zone_name, "uniques")
         )
         entities.append(CloudflareFirewallEventSensor(coordinator, zone_id, zone_name))
-        entities.append(CloudflareCertificateSensor(coordinator, zone_id, zone_name))
+        if zone_data.get("cert_packs"):
+            entities.append(CloudflareCertificateSensor(coordinator, zone_id, zone_name))
         entities.append(CloudflareCacheRatioSensor(coordinator, zone_id, zone_name))
         entities.append(
             CloudflareTopThreatCountrySensor(coordinator, zone_id, zone_name)
@@ -127,9 +133,12 @@ class CloudflareAnalyticsSensor(
         self._attr_icon = icons.get(sensor_type)
 
         if sensor_type == "bytes":
-            self._attr_native_unit_of_measurement = "MB"
+            self._attr_device_class = SensorDeviceClass.DATA_SIZE
+            self._attr_native_unit_of_measurement = UnitOfInformation.GIGABYTES
+            self._attr_state_class = SensorStateClass.MEASUREMENT
         elif sensor_type in ["requests", "threats", "uniques"]:
             self._attr_native_unit_of_measurement = "Count"
+            self._attr_state_class = SensorStateClass.MEASUREMENT
 
     @property
     def native_value(self) -> Any:
@@ -138,9 +147,9 @@ class CloudflareAnalyticsSensor(
         analytics = zone_data.get("analytics", {})
 
         if self._sensor_type == "bytes":
-            # Convert bytes to Megabytes
+            # Convert bytes to Gigabytes for readable display
             bytes_val = analytics.get("bytes", 0)
-            return round(bytes_val / (1024 * 1024), 2)
+            return round(bytes_val / (1024**3), 2)
 
         return analytics.get(self._sensor_type, 0)
 
@@ -831,7 +840,8 @@ class CloudflareRatelimitSensor(
             self._attr_native_unit_of_measurement = "Requests"
             self._attr_icon = "mdi:api"
         elif sensor_type == "reset":
-            self._attr_native_unit_of_measurement = "s"
+            self._attr_device_class = SensorDeviceClass.DURATION
+            self._attr_native_unit_of_measurement = UnitOfTime.SECONDS
             self._attr_icon = "mdi:timer-sand"
 
     @property
