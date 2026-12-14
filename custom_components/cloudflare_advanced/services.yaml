@@ -135,3 +135,35 @@ create_dns_record:
 update_records:
   name: Update DDNS Records
   description: Manually trigger an update of the selected Cloudflare DNS records with the current public IP.
+
+generate_ssl_certificate:
+  name: Generate Self-Signed SSL Certificate
+  description: Generate a self-signed RSA X.509 certificate and private key in /ssl/ (replaces legacy openssl add-on).
+  fields:
+    website_name:
+      name: Website / Common Name (CN)
+      description: Domain or hostname for the certificate (e.g. ha.example.com).
+      required: true
+      example: "homeassistant.local"
+      selector:
+        text:
+    key_bits:
+      name: Key Size (bits)
+      default: 4096
+      selector:
+        number:
+          min: 2048
+          max: 4096
+          step: 2048
+    valid_days:
+      name: Validity (days)
+      default: 10000
+      selector:
+        number:
+          min: 1
+          max: 36500
+          step: 1
+
+migrate_openssl_addon:
+  name: Migrate Legacy OpenSSL Add-on
+  description: Import website_name from the deprecated openssl add-on, generate the certificate, and stop the add-on.

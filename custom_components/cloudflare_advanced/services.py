@@ -16,6 +16,12 @@ from homeassistant.helpers import config_validation as cv
 from .const import DOMAIN
 from .coordinator import CloudflareAdvancedCoordinator
 from .exceptions import CloudflareError
+from .ssl_cert import (
+    DEFAULT_CERT_PATH,
+    DEFAULT_KEY_PATH,
+    async_migrate_openssl_addon,
+    generate_self_signed_cert_sync,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -23,6 +29,18 @@ SERVICE_PURGE_CACHE = "purge_cache"
 SERVICE_UPDATE_DNS_RECORD = "update_dns_record"
 SERVICE_CREATE_DNS_RECORD = "create_dns_record"
 SERVICE_UPDATE_RECORDS = "update_records"
+SERVICE_GENERATE_SSL_CERT = "generate_ssl_certificate"
+SERVICE_MIGRATE_OPENSSL_ADDON = "migrate_openssl_addon"
+
+GENERATE_SSL_CERT_SCHEMA = vol.Schema(
+    {
+        vol.Required("website_name"): cv.string,
+        vol.Optional("key_bits", default=4096): vol.All(int, vol.Range(min=2048, max=4096)),
+        vol.Optional("valid_days", default=10000): vol.All(int, vol.Range(min=1, max=36500)),
+        vol.Optional("key_path", default=DEFAULT_KEY_PATH): cv.string,
+        vol.Optional("cert_path", default=DEFAULT_CERT_PATH): cv.string,
+    }
+)
 
 PURGE_CACHE_SCHEMA = vol.Schema(
     {
@@ -154,11 +172,40 @@ def async_setup_services(
         async_handle_update_records,
     )
 
+    async def async_handle_generate_ssl_cert(call: ServiceCall) -> None:
+        """Generate a self-signed SSL certificate natively using cryptography."""
+        res = await hass.async_add_executor_job(
+            generate_self_signed_cert_sync,
+            call.data["website_name"],
+            call.data["key_path"],
+            call.data["cert_path"],
+            call.data["key_bits"],
+            call.data["valid_days"],
+        )
+        _LOGGER.info("Generated self-signed SSL certificate for %s at %s", res["common_name"], res["cert_path"])
+
+    async def async_handle_migrate_openssl(call: ServiceCall) -> None:
+        """Migrate legacy openssl add-on config and stop it."""
+        await async_migrate_openssl_addon(hass, stop_addon=True)
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_CREATE_DNS_RECORD,
         async_handle_create_dns_record,
         schema=CREATE_DNS_RECORD_SCHEMA,
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GENERATE_SSL_CERT,
+        async_handle_generate_ssl_cert,
+        schema=GENERATE_SSL_CERT_SCHEMA,
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_MIGRATE_OPENSSL_ADDON,
+        async_handle_migrate_openssl,
     )
 
 
@@ -168,3 +215,5 @@ def async_unload_services(hass: HomeAssistant) -> None:
     hass.services.async_remove(DOMAIN, SERVICE_UPDATE_DNS_RECORD)
     hass.services.async_remove(DOMAIN, SERVICE_CREATE_DNS_RECORD)
     hass.services.async_remove(DOMAIN, SERVICE_UPDATE_RECORDS)
+    hass.services.async_remove(DOMAIN, SERVICE_GENERATE_SSL_CERT)
+    hass.services.async_remove(DOMAIN, SERVICE_MIGRATE_OPENSSL_ADDON)
