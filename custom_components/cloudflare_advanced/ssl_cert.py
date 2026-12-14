@@ -108,12 +108,21 @@ async def async_migrate_openssl_addon(
                         timeout=aiohttp.ClientTimeout(total=15),
                     ) as stop_resp:
                         stopped = stop_resp.status == 200
+                uninstalled = False
+                if stop_addon:
+                    async with session.post(
+                        f"http://supervisor/addons/{slug}/uninstall",
+                        headers=headers,
+                        timeout=aiohttp.ClientTimeout(total=30),
+                    ) as uninst_resp:
+                        uninstalled = uninst_resp.status == 200
                 return {
                     "found": True,
                     "slug": slug,
                     "website_name": website_name,
                     "generated": generated,
                     "stopped": stopped,
+                    "uninstalled": uninstalled,
                 }
         except aiohttp.ClientError as err:
             _LOGGER.debug("Supervisor check for %s failed: %s", slug, err)
