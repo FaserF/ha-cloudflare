@@ -47,7 +47,9 @@ async def async_setup_entry(
         )
         entities.append(CloudflareFirewallEventSensor(coordinator, zone_id, zone_name))
         if zone_data.get("cert_packs"):
-            entities.append(CloudflareCertificateSensor(coordinator, zone_id, zone_name))
+            entities.append(
+                CloudflareCertificateSensor(coordinator, zone_id, zone_name)
+            )
         entities.append(CloudflareCacheRatioSensor(coordinator, zone_id, zone_name))
         entities.append(
             CloudflareTopThreatCountrySensor(coordinator, zone_id, zone_name)

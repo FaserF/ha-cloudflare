@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
-    UpdateFailedUnreachable,
+    UpdateFailed,
 )
 
 from .api import CloudflareApiClient
@@ -359,6 +359,6 @@ class CloudflareAdvancedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return data
 
         except (CloudflareError, aiohttp.ClientError) as err:
-            raise UpdateFailedUnreachable(
+            raise UpdateFailed(
                 f"Error communicating with Cloudflare API: {err}"
             ) from err

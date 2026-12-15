@@ -36,8 +36,12 @@ SERVICE_MIGRATE_OPENSSL_ADDON = "migrate_openssl_addon"
 GENERATE_SSL_CERT_SCHEMA = vol.Schema(
     {
         vol.Required("website_name"): cv.string,
-        vol.Optional("key_bits", default=4096): vol.All(int, vol.Range(min=2048, max=4096)),
-        vol.Optional("valid_days", default=10000): vol.All(int, vol.Range(min=1, max=36500)),
+        vol.Optional("key_bits", default=4096): vol.All(
+            int, vol.Range(min=2048, max=4096)
+        ),
+        vol.Optional("valid_days", default=10000): vol.All(
+            int, vol.Range(min=1, max=36500)
+        ),
         vol.Optional("key_path", default=DEFAULT_KEY_PATH): cv.string,
         vol.Optional("cert_path", default=DEFAULT_CERT_PATH): cv.string,
     }
@@ -200,7 +204,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
             call.data["key_bits"],
             call.data["valid_days"],
         )
-        _LOGGER.info("Generated self-signed SSL certificate for %s at %s", res["common_name"], res["cert_path"])
+        _LOGGER.info(
+            "Generated self-signed SSL certificate for %s at %s",
+            res["common_name"],
+            res["cert_path"],
+        )
 
     async def async_handle_migrate_openssl(call: ServiceCall) -> None:
         """Migrate legacy openssl add-on config and stop it."""

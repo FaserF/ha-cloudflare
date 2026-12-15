@@ -94,7 +94,9 @@ async def async_migrate_openssl_addon(
                 info = payload.get("data") or {}
                 if not info.get("version"):
                     continue
-                website_name = str((info.get("options") or {}).get("website_name", "")).strip()
+                website_name = str(
+                    (info.get("options") or {}).get("website_name", "")
+                ).strip()
                 generated = None
                 if website_name:
                     generated = await hass.async_add_executor_job(
