@@ -1,10 +1,10 @@
-"""Tests for native SSL certificate generation in cloudflare_advanced."""
+"""Tests for native SSL certificate generation in cloudflare."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from custom_components.cloudflare_advanced.ssl_cert import (
+from custom_components.cloudflare.ssl_cert import (
     generate_self_signed_cert_sync,
 )
 

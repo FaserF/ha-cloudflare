@@ -26,7 +26,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the switch platform."""
-    coordinator: CloudflareAdvancedCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator: CloudflareAdvancedCoordinator = entry.runtime_data
     entities: list[SwitchEntity] = []
 
     for zone_id, zone_data in coordinator.data.get("zones", {}).items():
@@ -494,7 +494,12 @@ class CloudflareGatewayRuleSwitch(
                 config_url = f"https://dash.cloudflare.com/{account_id}"
 
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -717,7 +722,12 @@ class CloudflareRegistrarAutoRenewSwitch(
                 config_url = f"https://dash.cloudflare.com/{account_id}"
 
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,

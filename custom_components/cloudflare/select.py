@@ -19,7 +19,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the select platform."""
-    coordinator: CloudflareAdvancedCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator: CloudflareAdvancedCoordinator = entry.runtime_data
     entities: list[SelectEntity] = []
 
     for zone_id, zone_data in coordinator.data.get("zones", {}).items():

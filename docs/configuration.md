@@ -16,6 +16,7 @@ Adding your Cloudflare account is entirely done via the UI. **No YAML configurat
 To use the recommended API Token method, you must generate a token in your Cloudflare account.
 
 You can jump directly to the [Cloudflare API Tokens Dashboard](https://dash.cloudflare.com/profile/api-tokens) or follow these steps manually:
+
 1. Log in to the [Cloudflare Dashboard](https://dash.cloudflare.com/).
 2. In the top right, click on your **Profile Icon** and select **My Profile**.
 3. Go to the **API Tokens** tab.
@@ -26,6 +27,7 @@ For a comprehensive step-by-step tutorial, refer to the official [Cloudflare Tok
 Ensure your generated API Token follows the **Principle of Least Privilege**. Grant access solely to the required scopes for your selected domains:
 
 ### Required Scopes (Zone-level)
+
 - `Analytics` (Read) - For traffic & security metrics.
 - `Zone` (Read) - For zone discovery and metadata.
 - `Zone Settings` (Edit) - For performance and network toggles.
@@ -37,6 +39,7 @@ Ensure your generated API Token follows the **Principle of Least Privilege**. Gr
 - `Cache Purge` (Delete) - For manual cache clearing.
 
 ### Optional Scopes (Account-level)
+
 - `Cloudflare Zero Trust` (Edit) - For Tunnels and Gateway policies.
 - `Workers Scripts` (Read) - For Worker status tracking.
 - `Cloudflare Pages` (Read) - For project deployment status.

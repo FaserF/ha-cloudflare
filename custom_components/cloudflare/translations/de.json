@@ -162,5 +162,15 @@
       "name": "DDNS-Einträge aktualisieren",
       "description": "Manuelle Aktualisierung der ausgewählten Cloudflare-DNS-Einträge mit der aktuellen öffentlichen IP auslösen."
     }
+  },
+  "issues": {
+    "legacy_domain_migrated": {
+      "title": "Von Cloudflare Advanced migriert",
+      "description": "Deine Konfiguration wurde automatisch von `cloudflare_advanced` auf `cloudflare` migriert. Bitte aktualisiere alle Automationen oder Skripte, die `cloudflare_advanced.*`-Dienste aufrufen, auf `cloudflare.*`."
+    },
+    "migration_auth_failed": {
+      "title": "Cloudflare-Migration für {zone} fehlgeschlagen",
+      "description": "Der Core-Cloudflare-Eintrag für `{zone}` konnte nicht automatisch migriert werden: {error}. Bitte überprüfe deine API-Token-Berechtigungen oder richte die Integration neu ein."
+    }
   }
 }

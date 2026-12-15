@@ -13,7 +13,7 @@ body:
         Before submitting, please check:
         - 📋 [Existing issues](https://github.com/FaserF/ha-cloudflare/issues)
         - 📖 [Documentation Site](https://faserf.github.io/ha-cloudflare/)
-        - 🔧 [Integration page](https://my.home-assistant.io/redirect/integration/?domain=cloudflare_advanced) in Home Assistant
+        - 🔧 [Integration page](https://my.home-assistant.io/redirect/integration/?domain=cloudflare) in Home Assistant
 
   - type: input
     id: version
@@ -96,7 +96,7 @@ body:
       label: Diagnostic Information
       description: |
         Please provide the diagnostic information for the integration.
-        You can download this from the [Integration page](https://my.home-assistant.io/redirect/integration/?domain=cloudflare_advanced) → ⋮ → Download diagnostics.
+        You can download this from the [Integration page](https://my.home-assistant.io/redirect/integration/?domain=cloudflare) → ⋮ → Download diagnostics.
       render: yaml
     validations:
       required: false

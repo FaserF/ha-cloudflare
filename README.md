@@ -2,12 +2,12 @@
 
 <!-- ha-marketplace:exclude-start -->
 [![GitHub Release](https://img.shields.io/github/release/FaserF/ha-cloudflare.svg?style=flat-square)](https://github.com/FaserF/ha-cloudflare/releases)
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-cloudflare/latest/cloudflare_advanced.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-cloudflare/releases)
+[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-cloudflare/latest/cloudflare.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-cloudflare/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-cloudflare.svg?style=flat-square)](LICENSE)
-[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
+[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg?style=flat-square&logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
 [![Documentation](https://img.shields.io/badge/docs-Material--MkDocs-blue.svg?style=flat-square)](https://faserf.github.io/ha-cloudflare/)
-[![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=cloudflare_advanced)
-[![CI Orchestrator](https://github.com/FaserF/ha-cloudflare/actions/workflows/ci-orchestrator.yml/badge.svg)](https://github.com/FaserF/ha-cloudflare/actions/workflows/ci-orchestrator.yml)
+[![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=cloudflare)
+[![CI](https://github.com/FaserF/ha-cloudflare/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-cloudflare/actions/workflows/ci.yml)
 <!-- ha-marketplace:exclude-end -->
 
 A secure, production-ready Home Assistant integration for Cloudflare. Monitor zone analytics, manage Zero Trust tunnels, control page rules, secure apps, and modify DNS records directly from Home Assistant.
@@ -21,25 +21,26 @@ A secure, production-ready Home Assistant integration for Cloudflare. Monitor zo
 | [🧑‍💻 Development](#-development) | [💖 Credits](#-credits--acknowledgements) | [📄 License](#-license) | |
 
 ### Why use this integration?
+
 While generic DNS updates only provide simple IP changes, this integration leverages Cloudflare APIs (REST & GraphQL) to offer deep administrative control. Manage multiple zones, workers, turnstile widgets, access policies, and Zero Trust tunnels in one cohesive dashboard without accessing complex terminals.
 
 ## ✨ Features
 
-- **Zone Analytics**: 
+- **Zone Analytics**:
   - **Requests**: Real-time traffic insights.
   - **Bandwidth**: Data transfer metrics (in Megabytes).
   - **Cache Ratio**: Monitor the percentage of cached vs. uncached bandwidth (bytes).
   - **Threats Blocked**: See how many malicious requests were prevented.
   - **Unique Visitors**: Track visitor metrics.
   - **Certificate Expiration**: Monitor edge certificate expiry dates.
-- **Zero Trust & Tunnels**: 
+- **Zero Trust & Tunnels**:
   - **Tunnel Status**: Monitor status (Connected/Healthy) for Cloudflare Tunnels.
   - **Details**: Track active connection counts and connector daemon versions.
   - **Gateway Policies**: Toggle Zero Trust DNS/HTTP policies on or off.
   - **Load Balancer Pools**: View health diagnostics for origin server distributions.
   - **Registrar Domains**: Track the expiration date of domains registered via Cloudflare.
   - **DMARC / DKIM / SPF**: Real-time status sensors to verify DNS email security records.
-- **Access Applications, Edge Workers & Pages**: 
+- **Access Applications, Edge Workers & Pages**:
   - **Access Apps**: Monitor active statuses for protected assets.
   - **Workers Deployment**: Get uptime diagnostics for deployed Cloudflare Workers.
   - **Pages Deployment**: Track the live deployment state of Cloudflare Pages.
@@ -85,10 +86,10 @@ While generic DNS updates only provide simple IP changes, this integration lever
 | **OpenWrt-compatible Wi-Fi 6/7 Routers & Gateways** | Native Ubus/RPC, WireGuard, SQM & presence detection in Home Assistant | [Official Device Page →](https://fabiseitz.de/go/ha-router) |
 | **Home Assistant Green / Yellow Hub** | Dedicated, power-efficient 24/7 smart home appliance | [Official Device Page →](https://fabiseitz.de/go/ha-hardware) |
 
-
+<!-- ha-marketplace:exclude-start -->
 ## 📦 Installation
 
-### Home Assistant Marketplace (Recommended)
+### Home Assistant Marketplace (fka HACS) (Recommended)
 
 This integration is available via the official Home Assistant **Marketplace** (HA 2026.11+) or as a custom repository.
 
@@ -103,8 +104,9 @@ This integration is available via the official Home Assistant **Marketplace** (H
 ### Manual Installation
 
 1. Download the latest release from the [Releases page](https://github.com/FaserF/ha-cloudflare/releases).
-2. Extract the `custom_components/cloudflare_advanced` folder into your Home Assistant's `custom_components` directory.
+2. Extract the `custom_components/cloudflare` folder into your Home Assistant's `custom_components` directory.
 3. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration
 
@@ -122,6 +124,7 @@ Adding your Cloudflare account is entirely done via the UI. **No YAML configurat
 To use the recommended API Token method, you must generate a token in your Cloudflare account.
 
 You can jump directly to the [Cloudflare API Tokens Dashboard](https://dash.cloudflare.com/profile/api-tokens) or follow these steps manually:
+
 1. Log in to the [Cloudflare Dashboard](https://dash.cloudflare.com/).
 2. In the top right, click on your **Profile Icon** and select **My Profile**.
 3. Go to the **API Tokens** tab.
@@ -132,6 +135,7 @@ For a comprehensive step-by-step tutorial, refer to the official [Cloudflare Tok
 Ensure your generated API Token follows the **Principle of Least Privilege**. Grant access solely to the required scopes for your selected domains:
 
 ### Required Scopes (Zone-level)
+
 - `Analytics` (Read) - For traffic & security metrics.
 - `Zone` (Read) - For zone discovery and metadata.
 - `Zone Settings` (Edit) - For performance and network toggles.
@@ -143,6 +147,7 @@ Ensure your generated API Token follows the **Principle of Least Privilege**. Gr
 - `Cache Purge` (Delete) - For manual cache clearing.
 
 ### Optional Scopes (Account-level)
+
 - `Cloudflare Zero Trust` (Edit) - For Tunnels and Gateway policies.
 - `Workers Scripts` (Read) - For Worker status tracking.
 - `Cloudflare Pages` (Read) - For project deployment status.
@@ -150,27 +155,32 @@ Ensure your generated API Token follows the **Principle of Least Privilege**. Gr
 - `Account Load Balancing` (Read) - For health diagnostics of LB pools.
 - `Registrar` (Administration) - For domain management and auto-renew toggles.
 
-
 ## 🧱 Services
 
 The integration provides powerful actions for deployment management.
 
-### `cloudflare_advanced.purge_cache`
+### `cloudflare.purge_cache`
+
 Purges files stored on edge cache layers.
+
 - **`zone_id`**: (Required) Unique identifier of the domain zone.
 - **`purge_everything`**: (Optional) Clears all cached elements if True (default: `true`).
 - **`files`**: (Optional) Specify exact asset URLs to selectively wipe.
 
-### `cloudflare_advanced.update_dns_record`
+### `cloudflare.update_dns_record`
+
 Updates IP targets.
+
 - **`zone_id`**: (Required) Target Cloudflare Zone.
 - **`record_id`**: (Required) Cloudflare record reference.
 - **`name`**: (Required) Record name string (e.g. `sub.example.com`).
 - **`type`**: (Required) Protocol format (`A`, `CNAME`, `AAAA`).
 - **`content`**: (Required) Upstream destination.
 
-### `cloudflare_advanced.create_dns_record`
+### `cloudflare.create_dns_record`
+
 Constructs completely new entries.
+
 - **`zone_id`**: (Required) Domain reference.
 - **`name`**: (Required) Title endpoint string.
 - **`type`**: (Required) Schema type.
@@ -194,6 +204,7 @@ action:
       entity_id: switch.example_com_development_mode
     action: switch.turn_off
 ```
+
 </details>
 
 <details>
@@ -212,6 +223,7 @@ action:
     data:
       option: "under_attack"
 ```
+
 </details>
 
 <details>
@@ -229,19 +241,23 @@ action:
       title: "Tunnel Error"
       message: "Gateway link dropped."
 ```
+
 </details>
 
 ## ❓ Troubleshooting & FAQ
 
 ### "Invalid Auth" during setup
+
 Check token permissions. Tokens restricted from accessing general lists fail verification. Verify Zone read privileges.
 
 ### Why are some controls missing?
+
 Specific operations rely upon the Tier setup in Cloudflare profiles. Free profiles lack some complex variables.
 
 ## 🧑‍💻 Development
 
 Uses:
+
 - `ruff` linting
 - `pytest` frameworks
 - `mypy` validation

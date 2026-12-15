@@ -5,8 +5,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfInformation, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -22,7 +27,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the sensor platform."""
-    coordinator: CloudflareAdvancedCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator: CloudflareAdvancedCoordinator = entry.runtime_data
     entities: list[SensorEntity] = []
 
     # Add Zone Analytics Sensors
@@ -41,7 +46,8 @@ async def async_setup_entry(
             CloudflareAnalyticsSensor(coordinator, zone_id, zone_name, "uniques")
         )
         entities.append(CloudflareFirewallEventSensor(coordinator, zone_id, zone_name))
-        entities.append(CloudflareCertificateSensor(coordinator, zone_id, zone_name))
+        if zone_data.get("cert_packs"):
+            entities.append(CloudflareCertificateSensor(coordinator, zone_id, zone_name))
         entities.append(CloudflareCacheRatioSensor(coordinator, zone_id, zone_name))
         entities.append(
             CloudflareTopThreatCountrySensor(coordinator, zone_id, zone_name)
@@ -127,9 +133,12 @@ class CloudflareAnalyticsSensor(
         self._attr_icon = icons.get(sensor_type)
 
         if sensor_type == "bytes":
-            self._attr_native_unit_of_measurement = "MB"
+            self._attr_device_class = SensorDeviceClass.DATA_SIZE
+            self._attr_native_unit_of_measurement = UnitOfInformation.GIGABYTES
+            self._attr_state_class = SensorStateClass.MEASUREMENT
         elif sensor_type in ["requests", "threats", "uniques"]:
             self._attr_native_unit_of_measurement = "Count"
+            self._attr_state_class = SensorStateClass.MEASUREMENT
 
     @property
     def native_value(self) -> Any:
@@ -138,9 +147,9 @@ class CloudflareAnalyticsSensor(
         analytics = zone_data.get("analytics", {})
 
         if self._sensor_type == "bytes":
-            # Convert bytes to Megabytes
+            # Convert bytes to Gigabytes for readable display
             bytes_val = analytics.get("bytes", 0)
-            return round(bytes_val / (1024 * 1024), 2)
+            return round(bytes_val / (1024**3), 2)
 
         return analytics.get(self._sensor_type, 0)
 
@@ -203,7 +212,12 @@ class CloudflareWorkerSensor(
                 config_url = f"https://dash.cloudflare.com/{account_id}"
 
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -242,7 +256,12 @@ class CloudflareTurnstileSensor(
     def device_info(self) -> DeviceInfo:
         """Device info for Account level."""
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url="https://dash.cloudflare.com",
@@ -731,7 +750,12 @@ class CloudflareRegistrarDomainSensor(
                 config_url = f"https://dash.cloudflare.com/{account_id}"
 
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -754,7 +778,9 @@ class CloudflareImagesSensor(
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._stat_type = stat_type
-        self._attr_unique_id = f"images_stat_{stat_type}"
+        self._attr_unique_id = (
+            f"{coordinator.config_entry.entry_id}_images_stat_{stat_type}"
+        )
         self._attr_translation_key = f"images_{stat_type}"
         self._attr_has_entity_name = True
 
@@ -777,7 +803,12 @@ class CloudflareImagesSensor(
                 config_url = f"https://dash.cloudflare.com/{account_id}"
 
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -799,7 +830,9 @@ class CloudflareRatelimitSensor(
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._sensor_type = sensor_type
-        self._attr_unique_id = f"cloudflare_ratelimit_{sensor_type}"
+        self._attr_unique_id = (
+            f"{coordinator.config_entry.entry_id}_cloudflare_ratelimit_{sensor_type}"
+        )
         self._attr_translation_key = f"ratelimit_{sensor_type}"
         self._attr_has_entity_name = True
 
@@ -807,7 +840,8 @@ class CloudflareRatelimitSensor(
             self._attr_native_unit_of_measurement = "Requests"
             self._attr_icon = "mdi:api"
         elif sensor_type == "reset":
-            self._attr_native_unit_of_measurement = "s"
+            self._attr_device_class = SensorDeviceClass.DURATION
+            self._attr_native_unit_of_measurement = UnitOfTime.SECONDS
             self._attr_icon = "mdi:timer-sand"
 
     @property
@@ -819,7 +853,12 @@ class CloudflareRatelimitSensor(
     def device_info(self) -> DeviceInfo:
         """Return device information."""
         return DeviceInfo(
-            identifiers={(DOMAIN, "cloudflare_account_level")},
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
             name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url="https://dash.cloudflare.com",

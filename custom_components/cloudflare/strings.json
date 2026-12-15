@@ -32,7 +32,7 @@
         }
       },
       "select_records": {
-        "description": "Select the DNS A-records you want to keep updated with your public IP.",
+        "description": "Select the A records you want to keep updated with your public IP address.",
         "data": {
           "records": "DNS Records"
         }
@@ -119,7 +119,7 @@
       "early_hints": { "name": "Early Hints" },
       "http2": { "name": "HTTP/2" },
       "http3": { "name": "HTTP/3" },
-      "0-rtt": { "name": "0-RTT Connection Resumption" },
+      "0-rtt": { "name": "0-RTT Connection" },
       "opportunistic_encryption": { "name": "Opportunistic Encryption" },
       "page_rule": { "name": "Page Rule ({url_target})" },
       "email_routing": { "name": "Email Route ({alias})" },
@@ -141,7 +141,7 @@
           "low": "Low",
           "medium": "Medium",
           "high": "High",
-          "under_attack": "Under Attack!"
+          "under_attack": "I'm Under Attack!"
         }
       },
       "tls_1_3": { "name": "TLS 1.3" },
@@ -161,6 +161,16 @@
     "update_records": {
       "name": "Update DDNS Records",
       "description": "Manually trigger an update of the selected Cloudflare DNS records with the current public IP."
+    }
+  },
+  "issues": {
+    "legacy_domain_migrated": {
+      "title": "Migrated from Cloudflare Advanced",
+      "description": "Your configuration has been automatically migrated from `cloudflare_advanced` to `cloudflare`. Please update any automations or scripts calling `cloudflare_advanced.*` services to use `cloudflare.*` instead."
+    },
+    "migration_auth_failed": {
+      "title": "Cloudflare migration failed for {zone}",
+      "description": "Could not automatically migrate the Core Cloudflare entry for `{zone}`: {error}. Please check your API token permissions or reconfigure the integration."
     }
   }
 }

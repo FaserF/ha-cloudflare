@@ -116,10 +116,10 @@ def update_files(new_version):
     # Update manifest.json
     import json
 
-    with open("custom_components/cloudflare_advanced/manifest.json") as f:
+    with open("custom_components/cloudflare/manifest.json") as f:
         manifest = json.load(f)
     manifest["version"] = new_version
-    with open("custom_components/cloudflare_advanced/manifest.json", "w") as f:
+    with open("custom_components/cloudflare/manifest.json", "w") as f:
         json.dump(manifest, f, indent=2)
         f.write("\n")
 
