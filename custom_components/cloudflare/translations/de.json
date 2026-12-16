@@ -55,6 +55,9 @@
     },
     "abort": {
       "already_configured": "Konto ist bereits konfiguriert"
+    },
+    "progress": {
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
     }
   },
   "options": {

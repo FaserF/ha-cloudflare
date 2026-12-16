@@ -55,6 +55,9 @@
     },
     "abort": {
       "already_configured": "Account is already configured"
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {

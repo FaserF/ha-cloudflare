@@ -30,6 +30,8 @@ async def test_config_flow_token(hass, mock_api_client) -> None:
 
     # Step 3: Select Zones
     result = await flow.async_step_select_zones({"zones": ["zone_id"]})
+    if result.get("step_id") == "privacy":
+        result = await flow.async_step_privacy({"privacy_accepted": True})
     assert result["type"] == "create_entry"
     assert result["title"] == "Cloudflare Advanced"
     assert result["data"]["api_token"] == "test_token"
