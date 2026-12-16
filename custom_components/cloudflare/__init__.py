@@ -251,7 +251,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: CloudflareConfigEntry) -
 
     if not hass.data.get(_MARKETPLACE_CHECKED_KEY):
         hass.data[_MARKETPLACE_CHECKED_KEY] = True
-        hass.async_create_task(async_ensure_marketplace_repo(hass))
+        entry.async_create_background_task(
+            hass, async_ensure_marketplace_repo(hass), f"{DOMAIN}_marketplace_check"
+        )
 
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
