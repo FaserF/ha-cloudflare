@@ -17,6 +17,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import selector
 
 from .api import CloudflareApiClient
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     CONF_API_KEY,
     CONF_API_TOKEN,
@@ -71,7 +72,7 @@ def get_permissions_summary(probe_results: dict[str, bool]) -> str:
     return header + "\n".join(table_rows)
 
 
-class CloudflareAdvancedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class CloudflareAdvancedConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle a config flow for Cloudflare Advanced."""
 
     VERSION = 2
@@ -108,7 +109,9 @@ class CloudflareAdvancedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         title = str(import_data.get("title") or "Cloudflare Advanced")
         data = dict(import_data.get("data") or {})
         options = dict(import_data.get("options") or {})
-        return self.async_create_entry(title=title, data=data, options=options)
+        return await self.async_finish_with_privacy(
+            title=title, data=data, options=options, inline_accepted=True
+        )
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -390,10 +393,10 @@ class CloudflareAdvancedConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if acc_name:
                 account_name = f"Cloudflare ({acc_name})"
 
-        return self.async_create_entry(title=account_name, data=data)
+        return await self.async_finish_with_privacy(title=account_name, data=data)
 
 
-class CloudflareAdvancedOptionsFlowHandler(config_entries.OptionsFlow):
+class CloudflareAdvancedOptionsFlowHandler(BaseOptionsFlow):
     """Handle Cloudflare Advanced options."""
 
     def __init__(self) -> None:

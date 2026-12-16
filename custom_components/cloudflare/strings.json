@@ -36,13 +36,22 @@
         "data": {
           "records": "DNS Records"
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
       }
     },
     "error": {
       "invalid_auth": "Invalid authentication",
       "no_zones": "No active zones found in this account",
       "cannot_connect": "Failed to connect to Cloudflare",
-      "cannot_connect_metrics": "Failed to connect to cloudflared metrics endpoint"
+      "cannot_connect_metrics": "Failed to connect to cloudflared metrics endpoint",
+      "privacy_required": "Please confirm the data processing notice to continue.",
+      "unknown": "Unexpected error occurred."
     },
     "abort": {
       "already_configured": "Account is already configured"
@@ -74,29 +83,75 @@
   },
   "entity": {
     "sensor": {
-      "requests": { "name": "Requests" },
-      "bytes": { "name": "Bandwidth" },
-      "threats": { "name": "Threats Blocked" },
-      "uniques": { "name": "Unique Visitors" },
-      "firewall_events": { "name": "Last Security Event" },
-      "registrar_domain": { "name": "Domain Expiry ({domain_name})" },
-      "images_current": { "name": "Stored Images" },
-      "images_allowed": { "name": "Allowed Images" },
-      "worker_deployment": { "name": "Worker Deployment" },
-      "pages_status": { "name": "Deployment Status" },
-      "pages_last_deployed": { "name": "Last Deployed" },
-      "pages_branch": { "name": "Branch" },
-      "pages_url": { "name": "Deployment URL" },
-      "pages_stage": { "name": "Deployment Stage" },
-      "pages_environment": { "name": "Environment" },
-      "pages_trigger_type": { "name": "Trigger Type" },
-      "pages_commit_hash": { "name": "Commit" },
-      "certificate_expiration": { "name": "Certificate Expiration" },
-      "lb_pool": { "name": "Load Balancer Pool {pool_name}" },
-      "ratelimit_remaining": { "name": "API Remaining Quota" },
-      "ratelimit_reset": { "name": "API Quota Reset" },
-      "cache_ratio": { "name": "Cache Ratio" },
-      "top_threat_country": { "name": "Top Threat Country" },
+      "requests": {
+        "name": "Requests"
+      },
+      "bytes": {
+        "name": "Bandwidth"
+      },
+      "threats": {
+        "name": "Threats Blocked"
+      },
+      "uniques": {
+        "name": "Unique Visitors"
+      },
+      "firewall_events": {
+        "name": "Last Security Event"
+      },
+      "registrar_domain": {
+        "name": "Domain Expiry ({domain_name})"
+      },
+      "images_current": {
+        "name": "Stored Images"
+      },
+      "images_allowed": {
+        "name": "Allowed Images"
+      },
+      "worker_deployment": {
+        "name": "Worker Deployment"
+      },
+      "pages_status": {
+        "name": "Deployment Status"
+      },
+      "pages_last_deployed": {
+        "name": "Last Deployed"
+      },
+      "pages_branch": {
+        "name": "Branch"
+      },
+      "pages_url": {
+        "name": "Deployment URL"
+      },
+      "pages_stage": {
+        "name": "Deployment Stage"
+      },
+      "pages_environment": {
+        "name": "Environment"
+      },
+      "pages_trigger_type": {
+        "name": "Trigger Type"
+      },
+      "pages_commit_hash": {
+        "name": "Commit"
+      },
+      "certificate_expiration": {
+        "name": "Certificate Expiration"
+      },
+      "lb_pool": {
+        "name": "Load Balancer Pool {pool_name}"
+      },
+      "ratelimit_remaining": {
+        "name": "API Remaining Quota"
+      },
+      "ratelimit_reset": {
+        "name": "API Quota Reset"
+      },
+      "cache_ratio": {
+        "name": "Cache Ratio"
+      },
+      "top_threat_country": {
+        "name": "Top Threat Country"
+      },
       "tunnel_status": {
         "name": "Tunnel Status",
         "state": {
@@ -108,29 +163,71 @@
       }
     },
     "switch": {
-      "always_use_https": { "name": "Always Use HTTPS" },
-      "automatic_https_rewrites": { "name": "Automatic HTTPS Rewrites" },
-      "development_mode": { "name": "Development Mode" },
-      "ipv6": { "name": "IPv6 Compatibility" },
-      "rocket_loader": { "name": "Rocket Loader" },
-      "websockets": { "name": "WebSockets" },
-      "brotli": { "name": "Brotli" },
-      "hotlink_protection": { "name": "Hotlink Protection" },
-      "early_hints": { "name": "Early Hints" },
-      "http2": { "name": "HTTP/2" },
-      "http3": { "name": "HTTP/3" },
-      "0-rtt": { "name": "0-RTT Connection" },
-      "opportunistic_encryption": { "name": "Opportunistic Encryption" },
-      "page_rule": { "name": "Page Rule ({url_target})" },
-      "email_routing": { "name": "Email Route ({alias})" },
-      "gateway_rule": { "name": "Zero Trust Policy ({rule_name})" },
-      "waf_rule": { "name": "WAF Rule ({rule_desc})" },
-      "cache_rule": { "name": "Cache Rule ({rule_desc})" },
-      "registrar_auto_renew": { "name": "Domain Auto-Renew ({domain_name})" },
-      "dns_proxy": { "name": "Proxy {record_name} ({record_type})" }
+      "always_use_https": {
+        "name": "Always Use HTTPS"
+      },
+      "automatic_https_rewrites": {
+        "name": "Automatic HTTPS Rewrites"
+      },
+      "development_mode": {
+        "name": "Development Mode"
+      },
+      "ipv6": {
+        "name": "IPv6 Compatibility"
+      },
+      "rocket_loader": {
+        "name": "Rocket Loader"
+      },
+      "websockets": {
+        "name": "WebSockets"
+      },
+      "brotli": {
+        "name": "Brotli"
+      },
+      "hotlink_protection": {
+        "name": "Hotlink Protection"
+      },
+      "early_hints": {
+        "name": "Early Hints"
+      },
+      "http2": {
+        "name": "HTTP/2"
+      },
+      "http3": {
+        "name": "HTTP/3"
+      },
+      "0-rtt": {
+        "name": "0-RTT Connection"
+      },
+      "opportunistic_encryption": {
+        "name": "Opportunistic Encryption"
+      },
+      "page_rule": {
+        "name": "Page Rule ({url_target})"
+      },
+      "email_routing": {
+        "name": "Email Route ({alias})"
+      },
+      "gateway_rule": {
+        "name": "Zero Trust Policy ({rule_name})"
+      },
+      "waf_rule": {
+        "name": "WAF Rule ({rule_desc})"
+      },
+      "cache_rule": {
+        "name": "Cache Rule ({rule_desc})"
+      },
+      "registrar_auto_renew": {
+        "name": "Domain Auto-Renew ({domain_name})"
+      },
+      "dns_proxy": {
+        "name": "Proxy {record_name} ({record_type})"
+      }
     },
     "button": {
-      "purge_cache": { "name": "Purge Cache" }
+      "purge_cache": {
+        "name": "Purge Cache"
+      }
     },
     "select": {
       "security_level": {
@@ -144,17 +241,35 @@
           "under_attack": "I'm Under Attack!"
         }
       },
-      "tls_1_3": { "name": "TLS 1.3" },
-      "min_tls_version": { "name": "Minimum TLS Version" },
-      "ssl": { "name": "SSL Mode" }
+      "tls_1_3": {
+        "name": "TLS 1.3"
+      },
+      "min_tls_version": {
+        "name": "Minimum TLS Version"
+      },
+      "ssl": {
+        "name": "SSL Mode"
+      }
     },
     "binary_sensor": {
-      "tunnel": { "name": "Tunnel" },
-      "health_check": { "name": "Health Check {check_name}" },
-      "access_app": { "name": "Access Application {app_name}" },
-      "dmarc_valid": { "name": "DMARC Valid" },
-      "dkim_valid": { "name": "DKIM Valid" },
-      "spf_valid": { "name": "SPF Valid" }
+      "tunnel": {
+        "name": "Tunnel"
+      },
+      "health_check": {
+        "name": "Health Check {check_name}"
+      },
+      "access_app": {
+        "name": "Access Application {app_name}"
+      },
+      "dmarc_valid": {
+        "name": "DMARC Valid"
+      },
+      "dkim_valid": {
+        "name": "DKIM Valid"
+      },
+      "spf_valid": {
+        "name": "SPF Valid"
+      }
     }
   },
   "services": {
