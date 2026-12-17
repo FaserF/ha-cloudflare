@@ -66,7 +66,7 @@ class CloudflareApiClient:
                                 self.last_ratelimit["remaining"] = int(p[2:])
                             elif p.startswith("t="):
                                 self.last_ratelimit["reset"] = int(p[2:])
-                    except (ValueError, IndexError):
+                    except ValueError, IndexError:
                         pass
                 elif "X-Ratelimit-Remaining" in response.headers:
                     self.last_ratelimit["remaining"] = int(
@@ -184,7 +184,7 @@ class CloudflareApiClient:
                 try:
                     await self.get_gateway_rules(acc_id)
                     results["zt"] = True
-                except (CloudflareError, aiohttp.ClientError, KeyError):
+                except CloudflareError, aiohttp.ClientError, KeyError:
                     pass
 
             # Workers Probe
@@ -192,7 +192,7 @@ class CloudflareApiClient:
                 try:
                     await self.get_workers(acc_id)
                     results["workers"] = True
-                except (CloudflareError, aiohttp.ClientError, KeyError):
+                except CloudflareError, aiohttp.ClientError, KeyError:
                     pass
 
             # Registrar Probe
@@ -200,7 +200,7 @@ class CloudflareApiClient:
                 try:
                     await self.get_registrar_domains(acc_id)
                     results["registrar"] = True
-                except (CloudflareError, aiohttp.ClientError, KeyError):
+                except CloudflareError, aiohttp.ClientError, KeyError:
                     pass
 
         return results
@@ -562,10 +562,22 @@ class CloudflareApiClient:
         self, zone_id: str, ruleset_id: str, rule_id: str, enabled: bool
     ) -> Any:
         """Update a specific rule in a zone ruleset."""
+        # Cloudflare requires the full rule object (action, expression, ...)
+        # on update; sending only "enabled" fails with 20015/20125.
+        rules = await self.get_zone_ruleset_rules(zone_id, ruleset_id)
+        existing = next((r for r in rules if r.get("id") == rule_id), None)
+        if existing is None:
+            raise CloudflareError(f"Rule {rule_id} not found in ruleset {ruleset_id}")
+        payload = {
+            k: v
+            for k, v in existing.items()
+            if k not in ("id", "version", "last_updated", "ref", "categories")
+        }
+        payload["enabled"] = enabled
         result = await self._request(
             "PATCH",
             f"zones/{zone_id}/rulesets/{ruleset_id}/rules/{rule_id}",
-            json_data={"enabled": enabled},
+            json_data=payload,
         )
         return result.get("result", {})
 
