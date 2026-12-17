@@ -188,7 +188,7 @@ class CloudflareAdvancedConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 data_schema=vol.Schema({vol.Required(CONF_API_TOKEN): str}),
                 errors=errors,
             )
-        except (CloudflareError, aiohttp.ClientError):
+        except CloudflareError, aiohttp.ClientError:
             _LOGGER.exception("Exception in async_step_token")
             errors["base"] = "cannot_connect"
             return self.async_show_form(
@@ -244,7 +244,7 @@ class CloudflareAdvancedConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 ),
                 errors=errors,
             )
-        except (CloudflareError, aiohttp.ClientError):
+        except CloudflareError, aiohttp.ClientError:
             _LOGGER.exception("Exception in async_step_legacy")
             errors["base"] = "cannot_connect"
             return self.async_show_form(
@@ -279,7 +279,7 @@ class CloudflareAdvancedConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 if self._enable_ddns:
                     return await self.async_step_select_records()
 
-                return self._async_create_entry()
+                return await self._async_create_entry()
 
             zone_options = {zone["id"]: zone["name"] for zone in self._zones}
 
@@ -305,7 +305,7 @@ class CloudflareAdvancedConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 ),
                 errors=errors,
             )
-        except (CloudflareError, aiohttp.ClientError):
+        except CloudflareError, aiohttp.ClientError:
             _LOGGER.exception("Exception in async_step_select_zones")
             errors["base"] = "cannot_connect"
             return self.async_show_form(
@@ -321,7 +321,7 @@ class CloudflareAdvancedConfigFlow(BaseConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         try:
             if user_input is not None:
-                return self._async_create_entry(records=user_input[CONF_RECORDS])
+                return await self._async_create_entry(records=user_input[CONF_RECORDS])
 
             session = async_get_clientsession(self.hass)
             if self._api_token:
@@ -343,7 +343,7 @@ class CloudflareAdvancedConfigFlow(BaseConfigFlow, domain=DOMAIN):
             }
 
             if not record_options:
-                return self._async_create_entry()
+                return await self._async_create_entry()
 
             return self.async_show_form(
                 step_id="select_records",
@@ -364,13 +364,12 @@ class CloudflareAdvancedConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 ),
                 errors=errors,
             )
-        except (CloudflareError, aiohttp.ClientError):
+        except CloudflareError, aiohttp.ClientError:
             _LOGGER.exception("Exception in async_step_select_records")
             errors["base"] = "cannot_connect"
-            return self._async_create_entry()
+            return await self._async_create_entry()
 
-    @callback
-    def _async_create_entry(
+    async def _async_create_entry(
         self, records: list[str] | None = None
     ) -> config_entries.ConfigFlowResult:
         """Create the config entry."""
