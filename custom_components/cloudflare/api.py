@@ -393,6 +393,30 @@ class CloudflareApiClient:
             _LOGGER.debug("Failed to fetch Pages projects: %s", err)
             return []
 
+    async def get_ai_gateways(self, account_id: str) -> list[dict[str, Any]]:
+        """Get all Cloudflare AI Gateways for an account."""
+        try:
+            result = await self._request(
+                "GET", f"accounts/{account_id}/ai-gateway/gateways"
+            )
+            res = result.get("result", [])
+            return res if isinstance(res, list) else []
+        except (CloudflareError, aiohttp.ClientError) as err:
+            _LOGGER.debug("Failed to fetch AI Gateways: %s", err)
+            return []
+
+    async def get_mcp_portals(self, account_id: str) -> list[dict[str, Any]]:
+        """Get all Zero Trust MCP Server Portals for an account."""
+        try:
+            result = await self._request(
+                "GET", f"accounts/{account_id}/access/ai-controls/mcp/portals"
+            )
+            res = result.get("result", [])
+            return res if isinstance(res, list) else []
+        except (CloudflareError, aiohttp.ClientError) as err:
+            _LOGGER.debug("Failed to fetch Zero Trust MCP portals: %s", err)
+            return []
+
     async def create_dns_record(self, zone_id: str, record_data: dict[str, Any]) -> Any:
         """Create a new DNS record in a zone."""
         result = await self._request(

@@ -17,6 +17,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .ai_sensors import CloudflareAIGatewaySensor, CloudflareMCPPortalSensor
 from .const import DOMAIN
 from .coordinator import CloudflareAdvancedCoordinator
 
@@ -96,6 +97,12 @@ async def async_setup_entry(
     # Add Tunnel Sensors (Enum status sensor)
     for tunnel in coordinator.data.get("tunnels", []):
         entities.append(CloudflareTunnelSensor(coordinator, tunnel))
+
+    # Add AI Gateway & Zero Trust MCP Portal Sensors
+    for gw in coordinator.data.get("ai_gateways", []):
+        entities.append(CloudflareAIGatewaySensor(coordinator, gw))
+    for portal in coordinator.data.get("mcp_portals", []):
+        entities.append(CloudflareMCPPortalSensor(coordinator, portal))
 
     async_add_entities(entities)
 

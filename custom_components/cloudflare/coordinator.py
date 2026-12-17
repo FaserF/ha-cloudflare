@@ -297,6 +297,8 @@ class CloudflareAdvancedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 lb_pools_task = self.client.get_load_balancer_pools(account_id)
                 registrar_task = self.client.get_registrar_domains(account_id)
                 images_task = self.client.get_images_stats(account_id)
+                ai_gateways_task = self.client.get_ai_gateways(account_id)
+                mcp_portals_task = self.client.get_mcp_portals(account_id)
 
                 results = await asyncio.gather(
                     tunnels_task,
@@ -308,6 +310,8 @@ class CloudflareAdvancedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     lb_pools_task,
                     registrar_task,
                     images_task,
+                    ai_gateways_task,
+                    mcp_portals_task,
                     return_exceptions=True,
                 )
                 (
@@ -320,6 +324,8 @@ class CloudflareAdvancedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     lb_pools,
                     registrar,
                     images,
+                    ai_gateways,
+                    mcp_portals,
                 ) = results
 
                 data["workers"] = workers if not isinstance(workers, Exception) else []
@@ -341,6 +347,12 @@ class CloudflareAdvancedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 )
                 data["images_stats"] = (
                     images if not isinstance(images, Exception) else {}
+                )
+                data["ai_gateways"] = (
+                    ai_gateways if not isinstance(ai_gateways, Exception) else []
+                )
+                data["mcp_portals"] = (
+                    mcp_portals if not isinstance(mcp_portals, Exception) else []
                 )
 
                 tunnels_list: list[dict[str, Any]] = (
