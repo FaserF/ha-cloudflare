@@ -14,3 +14,5 @@ __pycache__/
 .venv/
 *.pyc
 /scratch
+node_modules/
+frontend/node_modules/
