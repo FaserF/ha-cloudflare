@@ -41,18 +41,6 @@ Homeassistant Integration to interact with Cloudflare Cloud with advanced featur
 
 A secure, production-ready Home Assistant integration for Cloudflare. Monitor zone analytics, manage Zero Trust tunnels, control page rules, secure apps, and modify DNS records directly from Home Assistant.
 
-## 🧭 Quick Links
-
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Documentation Site](https://faserf.github.io/ha-cloudflare/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [⚙️ Configuration](#️-configuration) |
-| [🛡️ Security](#-security) | [🧱 Services](#-services) | [📖 Automations](#-automation-examples) | [❓ FAQ](#-troubleshooting--faq) |
-| [🧑‍💻 Development](#-development) | [💖 Credits](#-credits--acknowledgements) | [📄 License](#-license) | |
-
-### Why use this integration?
-
-While generic DNS updates only provide simple IP changes, this integration leverages Cloudflare APIs (REST & GraphQL) to offer deep administrative control. Manage multiple zones, workers, turnstile widgets, access policies, and Zero Trust tunnels in one cohesive dashboard without accessing complex terminals.
-
 ## ✨ Features
 
 - **Zone Analytics**:
@@ -91,22 +79,6 @@ While generic DNS updates only provide simple IP changes, this integration lever
   - **Automated DDNS Updates**: Automatically detects your router's public IP changes using `Home Assistant` networking infrastructure, seamlessly propagating changes onto mapped Zone A-Records (Configurable via Options Flow).
   - **Cache Management**: Instantly purge your Cloudflare Zone Cache using custom hardware buttons.
 
-## ❤️ Support This Project
-
-> I maintain this integration in my **free time alongside my regular job** — bug hunting, new features, testing. Test environments cost money, and every donation helps me stay independent and dedicate more time to open-source work.
->
-> **This project is and will always remain 100% free.** There are no "Premium Upgrades" or subscriptions.
->
-> Donations are completely voluntary — but the more support I receive, the less I depend on other income sources. 💪
-
-<div align="center">
-
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/FaserF)&nbsp;&nbsp;
-
-</div>
-
----
-
 ## 🔌 Recommended Hardware & Ecosystem Links
 
 | Device / Service | Integration Use Case | Link |
@@ -120,7 +92,6 @@ While generic DNS updates only provide simple IP changes, this integration lever
 ### Home Assistant Marketplace (fka HACS) (Recommended)
 
 This integration is available via the official Home Assistant **Marketplace** (HA 2026.11+) or as a custom repository.
-
 
 1. Open Marketplace in Home Assistant.
 2. Click the three dots in the top right corner and select **Custom repositories**.
@@ -292,10 +263,6 @@ Uses:
 ## 💖 Credits & Acknowledgements
 
 Built from the ground up to provide a complete replacement for basic dynamic IP workflows.
-
-## 📄 License
-
-MIT License - see the [LICENSE](LICENSE) file for details.
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
