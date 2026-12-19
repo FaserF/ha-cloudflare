@@ -87,25 +87,6 @@ A secure, production-ready Home Assistant integration for Cloudflare. Monitor zo
 | **Home Assistant Green / Yellow Hub** | Dedicated, power-efficient 24/7 smart home appliance | [Official Device Page →](https://fabiseitz.de/go/ha-hardware) |
 
 <!-- ha-marketplace:exclude-start -->
-## 📦 Installation
-
-### Home Assistant Marketplace (fka HACS) (Recommended)
-
-This integration is available via the official Home Assistant **Marketplace** (HA 2026.11+) or as a custom repository.
-
-1. Open Marketplace in Home Assistant.
-2. Click the three dots in the top right corner and select **Custom repositories**.
-3. Add `FaserF/ha-cloudflare` with category **Integration**.
-4. Search for "Cloudflare Advanced".
-5. Install and restart Home Assistant.
-
-### Manual Installation
-
-1. Download the latest release from the [Releases page](https://github.com/FaserF/ha-cloudflare/releases).
-2. Extract the `custom_components/cloudflare` folder into your Home Assistant's `custom_components` directory.
-3. Restart Home Assistant.
-<!-- ha-marketplace:exclude-end -->
-
 ## ⚙️ Configuration
 
 Adding your Cloudflare account is entirely done via the UI. **No YAML configuration is required.**
