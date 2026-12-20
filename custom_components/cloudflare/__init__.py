@@ -240,15 +240,33 @@ async def async_setup_entry(hass: HomeAssistant, entry: CloudflareConfigEntry) -
     await _async_migrate_legacy_domain_entries(hass)
 
     coordinator = CloudflareAdvancedCoordinator(hass, entry)
-
-    try:
-        await coordinator.async_config_entry_first_refresh()
-    except (CloudflareError, aiohttp.ClientError) as ex:
-        raise ConfigEntryNotReady(f"Failed to connect to Cloudflare: {ex}") from ex
-
     entry.runtime_data = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    async def _async_deferred_refresh() -> None:
+        import asyncio
+
+        from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+
+        if not hass.is_running:
+            started = asyncio.Event()
+            unsub = hass.bus.async_listen_once(
+                EVENT_HOMEASSISTANT_STARTED, lambda _ev: started.set()
+            )
+            try:
+                await asyncio.wait_for(started.wait(), timeout=120)
+            except TimeoutError:
+                unsub()
+            jitter = 1.0 + (hash(entry.entry_id) % 140) / 10.0
+            await asyncio.sleep(jitter)
+        await coordinator.async_refresh()
+
+    entry.async_create_background_task(
+        hass,
+        _async_deferred_refresh(),
+        f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
+    )
 
     if not hass.data.get(_MARKETPLACE_CHECKED_KEY):
         hass.data[_MARKETPLACE_CHECKED_KEY] = True
