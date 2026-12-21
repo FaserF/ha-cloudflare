@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "domain": "cloudflare",
+  "integration_name": "Cloudflare Advanced",
+  "panel": {
+    "element": "cloudflare-panel",
+    "entry": "custom_components/cloudflare/static/panel/cloudflare-panel.js",
+    "title": "Cloudflare Advanced"
+  },
+  "config_entries": [
+    {
+      "entry_id": "cloudflare_demo_entry",
+      "domain": "cloudflare",
+      "title": "Cloudflare Advanced (Demo)",
+      "state": "loaded",
+      "supports_options": true
+    }
+  ],
+  "devices": [
+    {
+      "id": "cloudflare_demo_device",
+      "name": "Cloudflare Advanced Hub",
+      "manufacturer": "FaserF",
+      "model": "Cloudflare Advanced",
+      "sw_version": "1.0.0",
+      "identifiers": [["cloudflare", "demo"]]
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "sensor.cloudflare_status",
+      "platform": "cloudflare",
+      "device_id": "cloudflare_demo_device",
+      "config_entry_id": "cloudflare_demo_entry",
+      "name": "Status",
+      "original_name": "Status",
+      "disabled_by": null
+    },
+    {
+      "entity_id": "switch.cloudflare_enabled",
+      "platform": "cloudflare",
+      "device_id": "cloudflare_demo_device",
+      "config_entry_id": "cloudflare_demo_entry",
+      "name": "Enabled",
+      "original_name": "Enabled",
+      "disabled_by": null
+    }
+  ],
+  "states": {
+    "sensor.cloudflare_status": {
+      "entity_id": "sensor.cloudflare_status",
+      "state": "Connected",
+      "attributes": { "friendly_name": "Status" },
+      "last_changed": "2026-12-21T10:00:00+00:00",
+      "last_updated": "2026-12-21T10:00:00+00:00"
+    },
+    "switch.cloudflare_enabled": {
+      "entity_id": "switch.cloudflare_enabled",
+      "state": "on",
+      "attributes": { "friendly_name": "Enabled" },
+      "last_changed": "2026-12-21T10:00:00+00:00",
+      "last_updated": "2026-12-21T10:00:00+00:00"
+    }
+  },
+  "options_flow": {
+    "flow_id": "cloudflare_demo_flow",
+    "type": "form",
+    "step_id": "init",
+    "data_schema": [
+      { "name": "scan_interval", "type": "integer", "default": 30, "description": { "suggested_value": 30 } }
+    ]
+  },
+  "translations": {},
+  "ws_responses": {},
+  "scenarios": {
+    "default": { "label": "Normal Operation", "states": {} },
+    "attention": {
+      "label": "Warning State",
+      "states": {
+        "sensor.cloudflare_status": { "state": "Degraded", "attributes": { "friendly_name": "Status" } }
+      }
+    }
+  }
+}
