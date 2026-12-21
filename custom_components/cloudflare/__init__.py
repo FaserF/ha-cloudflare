@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 import aiohttp
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
@@ -27,13 +26,13 @@ from .const import (
 )
 from .coordinator import CloudflareAdvancedCoordinator
 from .exceptions import CloudflareError
+from .frontend import async_setup_frontend
 from .repairs import (
     async_clear_entry_repairs,
     async_create_legacy_domain_repair,
     async_create_migration_auth_repair,
 )
 from .services import async_setup_services, async_unload_services
-from .frontend import async_setup_frontend
 
 if TYPE_CHECKING:
     type CloudflareConfigEntry = ConfigEntry[CloudflareAdvancedCoordinator]
@@ -243,7 +242,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: CloudflareConfigEntry) -
 
     coordinator = CloudflareAdvancedCoordinator(hass, entry)
     try:
-        await asyncio.wait_for(coordinator.async_config_entry_first_refresh(), timeout=3.0)
+        await asyncio.wait_for(
+            coordinator.async_config_entry_first_refresh(), timeout=3.0
+        )
     except Exception as err:  # noqa: BLE001
         _LOGGER.info(
             "Cloudflare initial refresh deferred (%s); continuing startup with background refresh",
@@ -256,6 +257,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CloudflareConfigEntry) -
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     if not coordinator.data:
+
         async def _async_deferred_refresh() -> None:
             from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 
@@ -286,8 +288,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: CloudflareConfigEntry) -
 
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
-    show_sidebar = bool(entry.options.get('show_in_sidebar', False))
-    entry.async_on_unload(await async_setup_frontend(hass, show_in_sidebar=show_sidebar))
+    show_sidebar = bool(entry.options.get("show_in_sidebar", False))
+    entry.async_on_unload(
+        await async_setup_frontend(hass, show_in_sidebar=show_sidebar)
+    )
     return True
 
 
