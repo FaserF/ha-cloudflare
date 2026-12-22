@@ -1,0 +1,20 @@
+line_limit:
+  exclude:
+  - path: custom_components/cloudflare/static/panel/cloudflare-panel.js
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/cloudflare/sensor.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/cloudflare/switch.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/cloudflare/api.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/cloudflare/config_flow_introspection.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/cloudflare/config_flow_helpers.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/cloudflare/config_flow_base.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/cloudflare/config_flow.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/cloudflare/binary_sensor.py
+    reason: legacy pre-v8 file pending modular split
