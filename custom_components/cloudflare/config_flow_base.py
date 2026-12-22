@@ -13,7 +13,7 @@ import inspect
 import logging
 from collections.abc import Callable, Coroutine
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 try:
     import probatio as vol
@@ -60,8 +60,6 @@ for _sym in _cf_helpers.__all__:
 
 _LOGGER = logging.getLogger(__name__)
 type NextStep = Callable[[], Any]
-from typing import TYPE_CHECKING
-
 if TYPE_CHECKING:
     _OPTIONS_FLOW_BASE: type[config_entries.OptionsFlow] = config_entries.OptionsFlow
 else:
