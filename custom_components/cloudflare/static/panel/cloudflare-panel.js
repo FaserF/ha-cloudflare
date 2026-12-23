@@ -330,7 +330,7 @@ var re = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "architecture-overview",
 			title: "🏗️ Architecture Overview",
-			html: "<p>Homeassistant Integration to interact with Cloudflare Cloud with advanced features over official integration (<code>v2.0.0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-cloudflare</code></li>\n<li><strong>HA Domain:</strong> <code>cloudflare</code> (<code>cloud_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 13 option(s)</li>\n</ul>"
+			html: "<p>Homeassistant Integration to interact with Cloudflare Cloud with advanced features over official integration (<code>v2.0.0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-cloudflare</code></li>\n<li><strong>HA Domain:</strong> <code>cloudflare</code> (<code>cloud_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 3 option(s)</li>\n</ul>"
 		},
 		{
 			id: "prerequisites",
@@ -345,7 +345,7 @@ var re = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "configuration",
 			title: "⚙️ Configuration",
-			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>auth_type</code> | <code>config:user</code> | <code>string/auto</code> | Authentication Method |</p>\n<p>| <code>api_token</code> | <code>config:token, options:init</code> | <code>string/auto</code> | API Token |</p>\n<p>| <code>email</code> | <code>config:legacy, options:init</code> | <code>string/auto</code> | Email |</p>\n<p>| <code>api_key</code> | <code>config:legacy, options:init</code> | <code>string/auto</code> | Global API Key |</p>\n<p>| <code>zones</code> | <code>config:select_zones</code> | <code>string/auto</code> | Zones |</p>\n<p>| <code>enable_ddns</code> | <code>config:select_zones, options:init</code> | <code>string/auto</code> | Enable DDNS (Select A records in next step) |</p>\n<p>| <code>metrics_url</code> | <code>config:select_zones, options:init</code> | <code>string/auto</code> | metrics_url (Optional, e.g. http://localhost:20241/metrics) |</p>\n<p>| <code>records</code> | <code>config:select_records, options:records</code> | <code>string/auto</code> | DNS Records |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>\n<p>| <code>update_interval</code> | <code>options:init</code> | <code>option</code> | Update Interval (Seconds) |</p>"
+			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>auth_type</code> | <code>config:user</code> | <code>string/auto</code> | Authentication Method |</p>\n<p>| <code>api_token</code> | <code>config:token, options:init</code> | <code>string/auto</code> | API Token |</p>\n<p>| <code>email</code> | <code>config:legacy, options:init</code> | <code>string/auto</code> | Email |</p>\n<p>| <code>api_key</code> | <code>config:legacy, options:init</code> | <code>string/auto</code> | Global API Key |</p>\n<p>| <code>zones</code> | <code>config:select_zones</code> | <code>string/auto</code> | Zones |</p>\n<p>| <code>enable_ddns</code> | <code>config:select_zones, options:init</code> | <code>string/auto</code> | Enable DDNS (Select A records in next step) |</p>\n<p>| <code>metrics_url</code> | <code>config:select_zones, options:init</code> | <code>string/auto</code> | metrics_url (Optional, e.g. <code>http://localhost:20241/metrics</code>) |</p>\n<p>| <code>records</code> | <code>config:select_records, options:records</code> | <code>string/auto</code> | DNS Records |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>\n<p>| <code>sentinel_issues_opt_in</code> | <code>config:privacy</code> | <code>string/auto</code> | Optional: Share redacted error &amp; diagnostic reports via HA Sentinel |</p>\n<p>| <code>sentinel_analytics_opt_in</code> | <code>config:privacy</code> | <code>string/auto</code> | Optional: Share anonymous usage counters via HA Sentinel |</p>\n<p>| <code>update_interval</code> | <code>options:init</code> | <code>option</code> | Update Interval (Seconds) |</p>"
 		},
 		{
 			id: "services-endpoints",
@@ -579,7 +579,7 @@ function it(e = globalThis.document?.documentElement ?? null) {
 			};
 		}
 	}
-	let i = de(e?.getAttribute("data-faserf-theme"));
+	let i = de(e?.getAttribute("data-theme"));
 	if (i) {
 		let e = !!i.oled;
 		return E(ae, i.theme), E(oe, e ? "1" : "0"), {
@@ -1529,7 +1529,7 @@ var io, ao = function(e, t, n, r) {
             <button
               type="button"
               role="radio"
-              data-faserf-theme-option=${e.id}
+              data-theme-option=${e.id}
               aria-checked=${String(this.theme === e.id)}
               @click=${() => this._selectTheme(e.id)}
             >
@@ -6309,7 +6309,7 @@ var np = class {
   }
 
   :host([data-faserf-theme="light"]),
-  :host([data-faserf-theme="light"]) {
+  :host([data-faserf-theme="minimal"]) {
     color-scheme: light;
     --primary-background-color: var(--faserf-bg, oklch(0.975 0.006 250));
     --ha-panel-background: var(--faserf-bg, oklch(0.975 0.006 250));
@@ -6321,7 +6321,7 @@ var np = class {
   }
 
   :host([data-faserf-theme="dark"]),
-  :host([data-faserf-theme="dark"]) {
+  :host([data-faserf-theme="glass"]) {
     color-scheme: dark;
     --primary-background-color: var(--faserf-bg, oklch(0.145 0.016 255));
     --ha-panel-background: var(--faserf-bg, oklch(0.145 0.016 255));
