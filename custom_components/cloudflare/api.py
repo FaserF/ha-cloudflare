@@ -10,8 +10,8 @@ import aiohttp
 _LOGGER = logging.getLogger(__name__)
 
 
-from .api_part1 import _CloudflareApiClientPart1Mixin
-from .api_part2 import _CloudflareApiClientPart2Mixin
+from .api_part1 import _CloudflareApiClientPart1Mixin  # noqa: E402
+from .api_part2 import _CloudflareApiClientPart2Mixin  # noqa: E402
 
 
 class CloudflareApiClient(
