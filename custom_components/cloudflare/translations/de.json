@@ -304,6 +304,17 @@
     "migration_auth_failed": {
       "title": "Cloudflare-Migration für {zone} fehlgeschlagen",
       "description": "Der Core-Cloudflare-Eintrag für `{zone}` konnte nicht automatisch migriert werden: {error}. Bitte überprüfe deine API-Token-Berechtigungen oder richte die Integration neu ein."
+    },
+    "restart_required": {
+      "title": "Neustart erforderlich für Update von {domain}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Home Assistant neu starten",
+            "description": "{domain} wurde auf {version} aktualisiert. Bestätige, um Home Assistant jetzt neu zu starten."
+          }
+        }
+      }
     }
   }
 }
