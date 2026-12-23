@@ -67,7 +67,7 @@ Homeassistant Integration to interact with Cloudflare Cloud with advanced featur
 | `api_key` | `config:legacy, options:init` | `string/auto` | Global API Key |
 | `zones` | `config:select_zones` | `string/auto` | Zones |
 | `enable_ddns` | `config:select_zones, options:init` | `string/auto` | Enable DDNS (Select A records in next step) |
-| `metrics_url` | `config:select_zones, options:init` | `string/auto` | metrics_url (Optional, e.g. http://localhost:20241/metrics) |
+| `metrics_url` | `config:select_zones, options:init` | `string/auto` | metrics_url (Optional, e.g. `http://localhost:20241/metrics`) |
 | `records` | `config:select_records, options:records` | `string/auto` | DNS Records |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
 | `update_interval` | `options:init` | `option` | Update Interval (Seconds) |

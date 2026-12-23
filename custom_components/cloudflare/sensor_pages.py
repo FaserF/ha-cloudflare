@@ -189,6 +189,7 @@ class CloudflarePagesUrlSensor(CloudflarePagesBaseSensor):
         url = deployment.get("url")
         return {"url": url} if url else {}
 
+
 from .sensor_pages_extra import (  # noqa: E402,F401
     CloudflareCacheRatioSensor,
     CloudflareCertificateSensor,

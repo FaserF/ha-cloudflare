@@ -14,7 +14,9 @@ from .api_part1 import _CloudflareApiClientPart1Mixin
 from .api_part2 import _CloudflareApiClientPart2Mixin
 
 
-class CloudflareApiClient(_CloudflareApiClientPart1Mixin, _CloudflareApiClientPart2Mixin):
+class CloudflareApiClient(
+    _CloudflareApiClientPart1Mixin, _CloudflareApiClientPart2Mixin
+):
     """Client for Cloudflare API."""
 
     def __init__(
@@ -39,40 +41,3 @@ class CloudflareApiClient(_CloudflareApiClientPart1Mixin, _CloudflareApiClientPa
 
         self._headers["Content-Type"] = "application/json"
         self.last_ratelimit: dict[str, Any] = {}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

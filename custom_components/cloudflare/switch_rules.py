@@ -15,7 +15,6 @@ from .coordinator import CloudflareAdvancedCoordinator
 _LOGGER = logging.getLogger(__name__)
 
 
-
 class CloudflareWafRuleSwitch(
     CoordinatorEntity[CloudflareAdvancedCoordinator], SwitchEntity
 ):

@@ -338,6 +338,7 @@ class CloudflareFirewallEventSensor(
             configuration_url=config_url,
         )
 
+
 from .sensor_pages import (  # noqa: E402,F401
     CloudflareCacheRatioSensor,
     CloudflareCertificateSensor,

@@ -505,6 +505,7 @@ class CloudflareGatewayRuleSwitch(
             configuration_url=config_url,
         )
 
+
 from .switch_rules import (  # noqa: E402,F401
     CloudflareCacheRuleSwitch,
     CloudflareDnsRecordProxySwitch,
