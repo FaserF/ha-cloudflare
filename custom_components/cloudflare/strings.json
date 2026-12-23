@@ -86,6 +86,15 @@
           "update_interval": "Update Interval (Seconds)",
           "enable_ddns": "Enable DDNS (Update A records with public IP)",
           "metrics_url": "metrics_url (Optional, e.g. http://localhost:20241/metrics)"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optional override)"
+            }
+          }
         }
       },
       "records": {

@@ -86,6 +86,15 @@
           "update_interval": "Aktualisierungsintervall (Sekunden)",
           "enable_ddns": "DDNS aktivieren",
           "metrics_url": "metrics_url (Optional, z. B. http://localhost:20241/metrics)"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optionales Override)"
+            }
+          }
         }
       },
       "records": {
