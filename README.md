@@ -44,7 +44,7 @@ Homeassistant Integration to interact with Cloudflare Cloud with advanced featur
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-cloudflare`
 - **HA Domain:** `cloudflare` (`cloud_polling`)
-- **Detected CLI Flags:** 3 option(s)
+- **Detected CLI Flags:** 13 option(s)
 
 ## 📋 Prerequisites
 
