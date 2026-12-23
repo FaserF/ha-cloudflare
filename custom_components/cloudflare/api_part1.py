@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import aiohttp
 
@@ -18,6 +18,14 @@ _LOGGER = logging.getLogger(__name__)
 
 class _CloudflareApiClientPart1Mixin:
     """Mixin part 1 for CloudflareApiClient."""
+
+    if TYPE_CHECKING:
+        session: aiohttp.ClientSession
+        _headers: dict[str, str]
+
+        async def _request(
+            self, method: str, endpoint: str, json_data: dict[str, Any] | None = None
+        ) -> Any: ...
 
     async def update_zone_setting(self, zone_id: str, setting: str, value: Any) -> Any:
         """Update a specific zone setting."""

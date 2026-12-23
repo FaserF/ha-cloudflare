@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import aiohttp
 
@@ -20,6 +20,20 @@ _LOGGER = logging.getLogger(__name__)
 
 class _CloudflareApiClientPart2Mixin:
     """Mixin part 2 for CloudflareApiClient."""
+
+    if TYPE_CHECKING:
+        session: aiohttp.ClientSession
+        api_token: str | None
+        email: str | None
+        api_key: str | None
+        _headers: dict[str, str]
+        last_ratelimit: dict[str, Any]
+
+        async def get_gateway_rules(self, account_id: str) -> list[dict[str, Any]]: ...
+        async def get_workers(self, account_id: str) -> list[dict[str, Any]]: ...
+        async def get_registrar_domains(
+            self, account_id: str
+        ) -> list[dict[str, Any]]: ...
 
     async def _request(
         self, method: str, endpoint: str, json_data: dict | None = None
