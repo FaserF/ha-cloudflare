@@ -73,7 +73,9 @@ class _CloudflareApiClientPart2Mixin:
                             "Unauthorized: Check your API token or key."
                         )
                     if response.status == 403:
-                        raise CloudflareAuthError("Forbidden: Insufficient permissions.")
+                        raise CloudflareAuthError(
+                            "Forbidden: Insufficient permissions."
+                        )
 
                     try:
                         result = await response.json()
