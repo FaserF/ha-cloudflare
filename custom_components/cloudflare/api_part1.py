@@ -114,42 +114,57 @@ class _CloudflareApiClientPart1Mixin:
         }}
         """
 
-        try:
-            async with self.session.post(
-                GRAPHQL_URL, headers=self._headers, json={"query": query}
-            ) as response:
-                if response.status != 200:
-                    _LOGGER.warning(
-                        "GraphQL analytics request failed with status %s",
-                        response.status,
+        for attempt in range(2):
+            try:
+                async with self.session.post(
+                    GRAPHQL_URL, headers=self._headers, json={"query": query}
+                ) as response:
+                    if response.status != 200:
+                        _LOGGER.warning(
+                            "GraphQL analytics request failed with status %s",
+                            response.status,
+                        )
+                        return {}
+
+                    result = await response.json()
+                    if result.get("errors"):
+                        _LOGGER.warning(
+                            "Cloudflare GraphQL analytics reported errors: %s",
+                            result["errors"],
+                        )
+                        return {}
+
+                    data_node = result.get("data")
+                    if not data_node:
+                        return {}
+
+                    viewer_node = data_node.get("viewer")
+                    if not viewer_node:
+                        return {}
+
+                    zones = viewer_node.get("zones", [])
+                    if zones and zones[0].get("httpRequests1dGroups"):
+                        group = zones[0]["httpRequests1dGroups"][0]
+                        combined = {}
+                        combined.update(group.get("sum", {}))
+                        combined.update(group.get("uniq", {}))
+                        return combined
+                    return {}
+            except (
+                aiohttp.ClientOSError,
+                aiohttp.ServerDisconnectedError,
+                BrokenPipeError,
+            ) as err:
+                if attempt == 0:
+                    _LOGGER.debug(
+                        "Retrying GraphQL analytics fetch after stale socket error: %s",
+                        err,
                     )
-                    return {}
-
-                result = await response.json()
-                if result.get("errors"):
-                    _LOGGER.warning(
-                        "Cloudflare GraphQL analytics reported errors: %s",
-                        result["errors"],
-                    )
-                    return {}
-
-                data_node = result.get("data")
-                if not data_node:
-                    return {}
-
-                viewer_node = data_node.get("viewer")
-                if not viewer_node:
-                    return {}
-
-                zones = viewer_node.get("zones", [])
-                if zones and zones[0].get("httpRequests1dGroups"):
-                    group = zones[0]["httpRequests1dGroups"][0]
-                    combined = {}
-                    combined.update(group.get("sum", {}))
-                    combined.update(group.get("uniq", {}))
-                    return combined
-        except (CloudflareError, aiohttp.ClientError) as err:
-            _LOGGER.warning("GraphQL analytics fetch failed: %s", err)
+                    continue
+                _LOGGER.debug("GraphQL analytics fetch failed: %s", err)
+            except (CloudflareError, aiohttp.ClientError) as err:
+                _LOGGER.warning("GraphQL analytics fetch failed: %s", err)
+                break
 
         return {}
 
@@ -263,49 +278,64 @@ class _CloudflareApiClientPart1Mixin:
         }}
         """
 
-        try:
-            async with self.session.post(
-                GRAPHQL_URL, headers=self._headers, json={"query": query}
-            ) as response:
-                if response.status != 200:
-                    _LOGGER.warning(
-                        "GraphQL firewall events request failed with status %s",
-                        response.status,
-                    )
-                    return []
-
-                result = await response.json()
-                if result.get("errors"):
-                    _LOGGER.warning(
-                        "Cloudflare GraphQL firewall events reported errors: %s",
-                        result["errors"],
-                    )
-                    return []
-
-                data_node = result.get("data")
-                if not data_node:
-                    return []
-
-                viewer_node = data_node.get("viewer")
-                if not viewer_node:
-                    return []
-
-                zones = viewer_node.get("zones", [])
-                if zones and zones[0].get("firewallEventsAdaptive"):
-                    events = []
-                    for ev in zones[0]["firewallEventsAdaptive"]:
-                        events.append(
-                            {
-                                "action": ev.get("action"),
-                                "ip": ev.get("clientIP"),
-                                "country": ev.get("clientCountryName"),
-                                "rule_id": ev.get("ruleId"),
-                                "datetime": ev.get("datetime"),
-                            }
+        for attempt in range(2):
+            try:
+                async with self.session.post(
+                    GRAPHQL_URL, headers=self._headers, json={"query": query}
+                ) as response:
+                    if response.status != 200:
+                        _LOGGER.warning(
+                            "GraphQL firewall events request failed with status %s",
+                            response.status,
                         )
-                    return events
-        except (CloudflareError, aiohttp.ClientError) as err:
-            _LOGGER.warning("GraphQL firewall events fetch failed: %s", err)
+                        return []
+
+                    result = await response.json()
+                    if result.get("errors"):
+                        _LOGGER.warning(
+                            "Cloudflare GraphQL firewall events reported errors: %s",
+                            result["errors"],
+                        )
+                        return []
+
+                    data_node = result.get("data")
+                    if not data_node:
+                        return []
+
+                    viewer_node = data_node.get("viewer")
+                    if not viewer_node:
+                        return []
+
+                    zones = viewer_node.get("zones", [])
+                    if zones and zones[0].get("firewallEventsAdaptive"):
+                        events = []
+                        for ev in zones[0]["firewallEventsAdaptive"]:
+                            events.append(
+                                {
+                                    "action": ev.get("action"),
+                                    "ip": ev.get("clientIP"),
+                                    "country": ev.get("clientCountryName"),
+                                    "rule_id": ev.get("ruleId"),
+                                    "datetime": ev.get("datetime"),
+                                }
+                            )
+                        return events
+                    return []
+            except (
+                aiohttp.ClientOSError,
+                aiohttp.ServerDisconnectedError,
+                BrokenPipeError,
+            ) as err:
+                if attempt == 0:
+                    _LOGGER.debug(
+                        "Retrying GraphQL firewall events fetch after stale socket error: %s",
+                        err,
+                    )
+                    continue
+                _LOGGER.debug("GraphQL firewall events fetch failed: %s", err)
+            except (CloudflareError, aiohttp.ClientError) as err:
+                _LOGGER.warning("GraphQL firewall events fetch failed: %s", err)
+                break
 
         return []
 

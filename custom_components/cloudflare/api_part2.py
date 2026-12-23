@@ -41,58 +41,75 @@ class _CloudflareApiClientPart2Mixin:
         """Send an HTTP request to the API."""
         url = f"{API_URL}/{endpoint.lstrip('/')}"
 
-        try:
-            async with self.session.request(
-                method, url, headers=self._headers, json=json_data
-            ) as response:
-                # Track rate limits
-                if "Ratelimit" in response.headers:
-                    rl = response.headers["Ratelimit"]
-                    # Format: "default";r=50;t=30
-                    try:
-                        parts = rl.split(";")
-                        for p in parts:
-                            if p.startswith("r="):
-                                self.last_ratelimit["remaining"] = int(p[2:])
-                            elif p.startswith("t="):
-                                self.last_ratelimit["reset"] = int(p[2:])
-                    except ValueError, IndexError:
-                        pass
-                elif "X-Ratelimit-Remaining" in response.headers:
-                    self.last_ratelimit["remaining"] = int(
-                        response.headers["X-Ratelimit-Remaining"]
-                    )
-                    if "X-Ratelimit-Reset" in response.headers:
-                        self.last_ratelimit["reset"] = int(
-                            response.headers["X-Ratelimit-Reset"]
+        for attempt in range(2):
+            try:
+                async with self.session.request(
+                    method, url, headers=self._headers, json=json_data
+                ) as response:
+                    # Track rate limits
+                    if "Ratelimit" in response.headers:
+                        rl = response.headers["Ratelimit"]
+                        # Format: "default";r=50;t=30
+                        try:
+                            parts = rl.split(";")
+                            for p in parts:
+                                if p.startswith("r="):
+                                    self.last_ratelimit["remaining"] = int(p[2:])
+                                elif p.startswith("t="):
+                                    self.last_ratelimit["reset"] = int(p[2:])
+                        except ValueError, IndexError:
+                            pass
+                    elif "X-Ratelimit-Remaining" in response.headers:
+                        self.last_ratelimit["remaining"] = int(
+                            response.headers["X-Ratelimit-Remaining"]
                         )
+                        if "X-Ratelimit-Reset" in response.headers:
+                            self.last_ratelimit["reset"] = int(
+                                response.headers["X-Ratelimit-Reset"]
+                            )
 
-                if response.status == 401:
-                    raise CloudflareAuthError(
-                        "Unauthorized: Check your API token or key."
+                    if response.status == 401:
+                        raise CloudflareAuthError(
+                            "Unauthorized: Check your API token or key."
+                        )
+                    if response.status == 403:
+                        raise CloudflareAuthError("Forbidden: Insufficient permissions.")
+
+                    try:
+                        result = await response.json()
+                    except (aiohttp.ContentTypeError, ValueError) as exc:
+                        response.raise_for_status()
+                        raise CloudflareApiError(
+                            f"HTTP Error {response.status} with non-JSON response"
+                        ) from exc
+
+                    if not result.get("success", False):
+                        errors = result.get("errors", [])
+                        error_msg = ", ".join(
+                            [f"{e.get('message')} ({e.get('code')})" for e in errors]
+                        )
+                        raise CloudflareApiError(f"Cloudflare API error: {error_msg}")
+
+                    return result
+            except (
+                aiohttp.ClientOSError,
+                aiohttp.ServerDisconnectedError,
+                BrokenPipeError,
+            ) as err:
+                if attempt == 0:
+                    _LOGGER.debug(
+                        "Retrying Cloudflare request %s %s after stale socket error: %s",
+                        method,
+                        endpoint,
+                        err,
                     )
-                if response.status == 403:
-                    raise CloudflareAuthError("Forbidden: Insufficient permissions.")
-
-                try:
-                    result = await response.json()
-                except (aiohttp.ContentTypeError, ValueError) as exc:
-                    response.raise_for_status()
-                    raise CloudflareApiError(
-                        f"HTTP Error {response.status} with non-JSON response"
-                    ) from exc
-
-                if not result.get("success", False):
-                    errors = result.get("errors", [])
-                    error_msg = ", ".join(
-                        [f"{e.get('message')} ({e.get('code')})" for e in errors]
-                    )
-                    raise CloudflareApiError(f"Cloudflare API error: {error_msg}")
-
-                return result
-        except aiohttp.ClientError as err:
-            _LOGGER.error("Client error communicating with Cloudflare: %s", err)
-            raise CloudflareConnectionError(f"Connection error: {err}") from err
+                    continue
+                _LOGGER.debug("Client error communicating with Cloudflare: %s", err)
+                raise CloudflareConnectionError(f"Connection error: {err}") from err
+            except aiohttp.ClientError as err:
+                _LOGGER.error("Client error communicating with Cloudflare: %s", err)
+                raise CloudflareConnectionError(f"Connection error: {err}") from err
+        raise CloudflareConnectionError(f"Connection error requesting {endpoint}")
 
     async def verify_auth(self) -> bool:
         """Verify authentication credentials."""
