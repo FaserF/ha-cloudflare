@@ -35,216 +35,66 @@ Homeassistant Integration to interact with Cloudflare Cloud with advanced featur
 [📦 Installation](https://faserf.github.io/ha-cloudflare/installation/) · [⚙️ Configuration](https://faserf.github.io/ha-cloudflare/configuration/) · [🛠️ Troubleshooting](https://faserf.github.io/ha-cloudflare/troubleshooting/) · [🧪 Development](https://faserf.github.io/ha-cloudflare/development/) · [🛡️ Security](https://faserf.github.io/ha-cloudflare/security/) · [📄 Automations](https://faserf.github.io/ha-cloudflare/automations/) · [📄 Services](https://faserf.github.io/ha-cloudflare/services/) · [📄 Support](https://faserf.github.io/ha-cloudflare/support/)
 <!-- readme:docs-end -->
 
-<!-- readme:custom-start -->
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-cloudflare/latest/cloudflare.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-cloudflare/releases)
-<!-- ha-marketplace:exclude-end -->
+<!-- readme:auto-start -->
 
-A secure, production-ready Home Assistant integration for Cloudflare. Monitor zone analytics, manage Zero Trust tunnels, control page rules, secure apps, and modify DNS records directly from Home Assistant.
+## 🏗️ Architecture Overview
 
-## ✨ Features
+Homeassistant Integration to interact with Cloudflare Cloud with advanced features over official integration (`v2.0.0`)
 
-- **Zone Analytics**:
-  - **Requests**: Real-time traffic insights.
-  - **Bandwidth**: Data transfer metrics (in Megabytes).
-  - **Cache Ratio**: Monitor the percentage of cached vs. uncached bandwidth (bytes).
-  - **Threats Blocked**: See how many malicious requests were prevented.
-  - **Unique Visitors**: Track visitor metrics.
-  - **Certificate Expiration**: Monitor edge certificate expiry dates.
-- **Zero Trust & Tunnels**:
-  - **Tunnel Status**: Monitor status (Connected/Healthy) for Cloudflare Tunnels.
-  - **Details**: Track active connection counts and connector daemon versions.
-  - **Gateway Policies**: Toggle Zero Trust DNS/HTTP policies on or off.
-  - **Load Balancer Pools**: View health diagnostics for origin server distributions.
-  - **Registrar Domains**: Track the expiration date of domains registered via Cloudflare.
-  - **DMARC / DKIM / SPF**: Real-time status sensors to verify DNS email security records.
-- **Access Applications, Edge Workers & Pages**:
-  - **Access Apps**: Monitor active statuses for protected assets.
-  - **Workers Deployment**: Get uptime diagnostics for deployed Cloudflare Workers.
-  - **Pages Deployment**: Track the live deployment state of Cloudflare Pages.
-  - **Turnstile Widgets**: Monitor mode configurations.
-  - **Cloudflare Images**: Monitor stored vs allowed capacities.
-- **Configurable Control**:
-  - **Zone Settings**: Toggles for Development Mode, Always Use HTTPS, Automatic HTTPS Rewrites, IPv6 Compatibility, Rocket Loader, WebSockets, Brotli, Hotlink Protection, and Early Hints.
-  - **Security Level**: Dropdown options to force immediate strictness (`off`, `essentially_off`, `low`, `medium`, `high`, `under_attack`).
-  - **Page Rules**: Disable or enable individual URL filters.
-  - **Email Routing**: Toggle custom email forwarding rules on or off.
-  - **WAF Rules**: Toggle specific WAF Custom rules to secure origins.
-  - **Cache Rules**: Toggle specific advanced caching behavior rules.
-  - **Domain Auto-Renew**: Toggle domain registration auto-renewals safely.
-  - **DNS Proxy Toggle**: Switches to toggle Cloudflare CDN proxying (orange/grey cloud) for A, AAAA, and CNAME records.
-  - **API Quota Monitoring**: Tracks remaining API requests and reset time to prevent rate limiting.
-  - **Security Logs**: Tracks external attack properties (`Country`, `IP Address`, `Rule Triggered`).
-  - **Top Threat Countries**: Expose the main origin countries of WAF security events.
-- **Smart Tracking & Logic**:
-  - **Automated DDNS Updates**: Automatically detects your router's public IP changes using `Home Assistant` networking infrastructure, seamlessly propagating changes onto mapped Zone A-Records (Configurable via Options Flow).
-  - **Cache Management**: Instantly purge your Cloudflare Zone Cache using custom hardware buttons.
+- **Type:** `ha-integration`
+- **Repository:** `https://github.com/FaserF/ha-cloudflare`
+- **HA Domain:** `cloudflare` (`cloud_polling`)
+- **Detected CLI Flags:** 3 option(s)
 
-## 🔌 Recommended Hardware & Ecosystem Links
+## 📋 Prerequisites
 
-| Device / Service | Integration Use Case | Link |
-| :--- | :--- | :--- |
-| **OpenWrt-compatible Wi-Fi 6/7 Routers & Gateways** | Native Ubus/RPC, WireGuard, SQM & presence detection in Home Assistant | [Official Device Page →](https://fabiseitz.de/go/ha-router) |
-| **Home Assistant Green / Yellow Hub** | Dedicated, power-efficient 24/7 smart home appliance | [Official Device Page →](https://fabiseitz.de/go/ha-hardware) |
+- Home Assistant `2025.1.0+`
+- HACS / Home Assistant Marketplace (recommended) or manual copy
 
-<!-- ha-marketplace:exclude-start -->
+## 🚀 Quickstart
+
+1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/cloudflare` into your HA `/config/custom_components/`.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration** and select **Cloudflare Advanced**.
+
 ## ⚙️ Configuration
 
-Adding your Cloudflare account is entirely done via the UI. **No YAML configuration is required.**
+| Key | Scope | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `auth_type` | `config:user` | `string/auto` | Authentication Method |
+| `api_token` | `config:token, options:init` | `string/auto` | API Token |
+| `email` | `config:legacy, options:init` | `string/auto` | Email |
+| `api_key` | `config:legacy, options:init` | `string/auto` | Global API Key |
+| `zones` | `config:select_zones` | `string/auto` | Zones |
+| `enable_ddns` | `config:select_zones, options:init` | `string/auto` | Enable DDNS (Select A records in next step) |
+| `metrics_url` | `config:select_zones, options:init` | `string/auto` | metrics_url (Optional, e.g. http://localhost:20241/metrics) |
+| `records` | `config:select_records, options:records` | `string/auto` | DNS Records |
+| `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `update_interval` | `options:init` | `option` | Update Interval (Seconds) |
 
-1. Navigate to **Settings > Devices & Services** in Home Assistant.
-2. Click **Add Integration** and search for **Cloudflare Advanced**.
-3. Choose Authentication:
-   - **API Token (Recommended)**: Generate a secure scoped token.
-   - **Legacy Credentials**: E-Mail address + Global API Key.
-4. Select which active domain zones you wish to initialize.
+## 🔌 Services & Endpoints
 
-## 🛡️ Security
+**Home Assistant Services:** `cloudflare.create_dns_record`, `cloudflare.generate_ssl_certificate`, `cloudflare.migrate_openssl_addon`, `cloudflare.purge_cache`, `cloudflare.update_dns_record`, `cloudflare.update_records`
 
-To use the recommended API Token method, you must generate a token in your Cloudflare account.
+## 🔗 Automatic FaserF Ecosystem Connectors
 
-You can jump directly to the [Cloudflare API Tokens Dashboard](https://dash.cloudflare.com/profile/api-tokens) or follow these steps manually:
+| Connector | Protocol | Integration |
+| :--- | :--- | :--- |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
-1. Log in to the [Cloudflare Dashboard](https://dash.cloudflare.com/).
-2. In the top right, click on your **Profile Icon** and select **My Profile**.
-3. Go to the **API Tokens** tab.
-4. Click **Create Token** and select **Create Custom Token**.
+## 🛠️ Troubleshooting
 
-For a comprehensive step-by-step tutorial, refer to the official [Cloudflare Token Creation Guide](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/).
+- `cannot_connect`: Failed to connect to Cloudflare
+- `cannot_connect_metrics`: Failed to connect to cloudflared metrics endpoint
+- `invalid_auth`: Invalid authentication
+- `invalid_url`: Invalid URL format.
+- `no_results`: No matching results found. Please adjust your search.
+- `no_zones`: No active zones found in this account
+- `privacy_required`: Please confirm the data processing notice to continue.
+- `timeout`: Connection timed out. Please try again.
+- `unknown`: Unexpected error occurred.
 
-Ensure your generated API Token follows the **Principle of Least Privilege**. Grant access solely to the required scopes for your selected domains:
-
-### Required Scopes (Zone-level)
-
-- `Analytics` (Read) - For traffic & security metrics.
-- `Zone` (Read) - For zone discovery and metadata.
-- `Zone Settings` (Edit) - For performance and network toggles.
-- `Page Rules` (Edit) - For URL filter management.
-- `DNS` (Edit) - For DDNS updates and record control.
-- `Firewall Services` (Edit) - For custom WAF rule toggles.
-- `Cache Rules` (Edit) - For advanced Cache rules.
-- `Email Routing` (Edit) - For email forwarding rule control.
-- `Cache Purge` (Delete) - For manual cache clearing.
-
-### Optional Scopes (Account-level)
-
-- `Cloudflare Zero Trust` (Edit) - For Tunnels and Gateway policies.
-- `Workers Scripts` (Read) - For Worker status tracking.
-- `Cloudflare Pages` (Read) - For project deployment status.
-- `Cloudflare Images` (Read) - For storage capacity monitoring.
-- `Account Load Balancing` (Read) - For health diagnostics of LB pools.
-- `Registrar` (Administration) - For domain management and auto-renew toggles.
-
-## 🧱 Services
-
-The integration provides powerful actions for deployment management.
-
-### `cloudflare.purge_cache`
-
-Purges files stored on edge cache layers.
-
-- **`zone_id`**: (Required) Unique identifier of the domain zone.
-- **`purge_everything`**: (Optional) Clears all cached elements if True (default: `true`).
-- **`files`**: (Optional) Specify exact asset URLs to selectively wipe.
-
-### `cloudflare.update_dns_record`
-
-Updates IP targets.
-
-- **`zone_id`**: (Required) Target Cloudflare Zone.
-- **`record_id`**: (Required) Cloudflare record reference.
-- **`name`**: (Required) Record name string (e.g. `sub.example.com`).
-- **`type`**: (Required) Protocol format (`A`, `CNAME`, `AAAA`).
-- **`content`**: (Required) Upstream destination.
-
-### `cloudflare.create_dns_record`
-
-Constructs completely new entries.
-
-- **`zone_id`**: (Required) Domain reference.
-- **`name`**: (Required) Title endpoint string.
-- **`type`**: (Required) Schema type.
-- **`content`**: (Required) IP binding.
-
-## 📖 Automation Examples
-
-<details>
-<summary><strong>🔄 Auto-Disable Dev Mode After Hours</strong></summary>
-
-```yaml
-alias: "Cloudflare: Time Dev Mode"
-trigger:
-  - platform: state
-    entity_id: switch.example_com_development_mode
-    to: "on"
-    for:
-      hours: 4
-action:
-  - target:
-      entity_id: switch.example_com_development_mode
-    action: switch.turn_off
-```
-
-</details>
-
-<details>
-<summary><strong>🛡️ Respond to Threat Spikes</strong></summary>
-
-```yaml
-alias: "Cloudflare: Under Attack State"
-trigger:
-  - platform: numeric_state
-    entity_id: sensor.example_com_threats_blocked
-    above: 25
-action:
-  - target:
-      entity_id: select.example_com_security_level
-    action: select.select_option
-    data:
-      option: "under_attack"
-```
-
-</details>
-
-<details>
-<summary><strong>🚨 Push Alerts on VPN Tunnel Failures</strong></summary>
-
-```yaml
-alias: "Cloudflare: Tunnel Status Notification"
-trigger:
-  - platform: state
-    entity_id: binary_sensor.tunnel_main_gateway
-    to: "off"
-action:
-  - action: notify.notify
-    data:
-      title: "Tunnel Error"
-      message: "Gateway link dropped."
-```
-
-</details>
-
-## ❓ Troubleshooting & FAQ
-
-### "Invalid Auth" during setup
-
-Check token permissions. Tokens restricted from accessing general lists fail verification. Verify Zone read privileges.
-
-### Why are some controls missing?
-
-Specific operations rely upon the Tier setup in Cloudflare profiles. Free profiles lack some complex variables.
-
-## 🧑‍💻 Development
-
-Uses:
-
-- `ruff` linting
-- `pytest` frameworks
-- `mypy` validation
-
-## 💖 Credits & Acknowledgements
-
-Built from the ground up to provide a complete replacement for basic dynamic IP workflows.
-<!-- readme:custom-end -->
+<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->
