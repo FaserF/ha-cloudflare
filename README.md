@@ -44,7 +44,7 @@ Homeassistant Integration to interact with Cloudflare Cloud with advanced featur
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-cloudflare`
 - **HA Domain:** `cloudflare` (`cloud_polling`)
-- **Detected CLI Flags:** 13 option(s)
+- **Detected CLI Flags:** 3 option(s)
 
 ## 📋 Prerequisites
 
@@ -70,6 +70,8 @@ Homeassistant Integration to interact with Cloudflare Cloud with advanced featur
 | `metrics_url` | `config:select_zones, options:init` | `string/auto` | metrics_url (Optional, e.g. `http://localhost:20241/metrics`) |
 | `records` | `config:select_records, options:records` | `string/auto` | DNS Records |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
+| `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `update_interval` | `options:init` | `option` | Update Interval (Seconds) |
 
 ## 🔌 Services & Endpoints
