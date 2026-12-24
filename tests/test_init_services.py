@@ -36,7 +36,10 @@ async def test_diagnostics_and_repairs(hass: MagicMock, monkeypatch) -> None:
         },
     )
     entry = MagicMock()
-    entry.as_dict.return_value = {"data": {"api_token": "secret"}, "api_token": "secret"}
+    entry.as_dict.return_value = {
+        "data": {"api_token": "secret"},
+        "api_token": "secret",
+    }
     entry.runtime_data = MagicMock(data={"ip": "1.2.3.4", "zones": {}})
     res = await diagnostics.async_get_config_entry_diagnostics(hass, entry)
     assert res["entry"]["api_token"] == "**REDACTED**"
@@ -154,7 +157,9 @@ async def test_services_handlers_and_unload(hass: MagicMock) -> None:
         "custom_components.cloudflare.services.async_migrate_openssl_addon",
         new=AsyncMock(),
     ) as mock_mig:
-        await registered[services.SERVICE_MIGRATE_OPENSSL_ADDON](SimpleNamespace(data={}))
+        await registered[services.SERVICE_MIGRATE_OPENSSL_ADDON](
+            SimpleNamespace(data={})
+        )
         mock_mig.assert_awaited_once_with(hass, stop_addon=True)
 
     # Error paths
@@ -243,7 +248,9 @@ async def test_ssl_cert_migration_and_validation(
         ]
     )
     session.post = MagicMock(return_value=_cm(200))
-    hass.async_add_executor_job = AsyncMock(return_value={"common_name": "ha.example.com"})
+    hass.async_add_executor_job = AsyncMock(
+        return_value={"common_name": "ha.example.com"}
+    )
     with patch(
         "custom_components.cloudflare.ssl_cert.async_get_clientsession",
         return_value=session,
@@ -281,20 +288,26 @@ async def test_integration_init_setup_migrate_unload(hass: MagicMock) -> None:
     assert await cf_init.async_setup(hass, {}) is True
 
     # Legacy domain migration (duplicate + new)
-    dup_legacy = MagicMock(entry_id="leg1", unique_id="u1", title="Dup", data={}, options={})
-    new_legacy = MagicMock(entry_id="leg2", unique_id="u2", title="New", data={}, options={})
+    dup_legacy = MagicMock(
+        entry_id="leg1", unique_id="u1", title="Dup", data={}, options={}
+    )
+    new_legacy = MagicMock(
+        entry_id="leg2", unique_id="u2", title="New", data={}, options={}
+    )
     current_entry = MagicMock(entry_id="cur1", unique_id="u1")
     hass.config_entries.async_entries = MagicMock(
-        side_effect=lambda dom: [dup_legacy, new_legacy]
-        if dom == LEGACY_DOMAIN
-        else [current_entry]
+        side_effect=lambda dom: (
+            [dup_legacy, new_legacy] if dom == LEGACY_DOMAIN else [current_entry]
+        )
     )
     hass.config_entries.async_remove = AsyncMock()
     hass.config_entries.flow = MagicMock()
     hass.config_entries.flow.async_init = AsyncMock(
         return_value={"type": "create_entry", "result": MagicMock(entry_id="created_1")}
     )
-    with patch("custom_components.cloudflare.async_create_legacy_domain_repair") as mock_rep:
+    with patch(
+        "custom_components.cloudflare.async_create_legacy_domain_repair"
+    ) as mock_rep:
         await cf_init._async_migrate_legacy_domain_entries(hass)
         mock_rep.assert_called_once_with(hass, "created_1")
         assert hass.config_entries.async_remove.await_count == 2
@@ -307,7 +320,10 @@ async def test_integration_init_setup_migrate_unload(hass: MagicMock) -> None:
     assert await cf_init.async_migrate_entry(hass, v1_plain) is True
 
     v1_missing_zone = MagicMock(
-        version=1, entry_id="e1", title="t", data={"zone": "missing.com", "api_token": "t"}
+        version=1,
+        entry_id="e1",
+        title="t",
+        data={"zone": "missing.com", "api_token": "t"},
     )
     with (
         patch("custom_components.cloudflare.async_get_clientsession"),

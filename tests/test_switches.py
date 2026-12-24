@@ -65,7 +65,12 @@ def _make_switch_coordinator() -> MagicMock:
                         "proxied": True,
                         "ttl": 1,
                     },
-                    {"id": "dns_txt", "name": "example.com", "type": "TXT", "content": "x"},
+                    {
+                        "id": "dns_txt",
+                        "name": "example.com",
+                        "type": "TXT",
+                        "content": "x",
+                    },
                 ],
             }
         },
@@ -104,8 +109,7 @@ async def test_switch_platform_setup_and_core_switches(monkeypatch) -> None:
     brotli_sw = next(
         e
         for e in added
-        if isinstance(e, switch.CloudflareSettingSwitch)
-        and e._setting_id == "brotli"
+        if isinstance(e, switch.CloudflareSettingSwitch) and e._setting_id == "brotli"
     )
     assert dev_sw.is_on is True
     assert https_sw.is_on is False

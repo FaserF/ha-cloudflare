@@ -94,7 +94,12 @@ async def test_config_flow_token_verify_and_ddns(hass: MagicMock) -> None:
 
     # Import step
     imp_res = await flow.async_step_import(
-        {"unique_id": "z1", "title": "Imported", "data": {"zones": ["z1"]}, "options": {}}
+        {
+            "unique_id": "z1",
+            "title": "Imported",
+            "data": {"zones": ["z1"]},
+            "options": {},
+        }
     )
     assert imp_res["type"] == "create_entry"
     assert imp_res["title"] == "Imported"
@@ -208,22 +213,16 @@ async def test_config_flow_legacy_and_migration(hass: MagicMock) -> None:
         assert res_bad["errors"]["base"] == "invalid_auth"
 
         client.verify_auth = AsyncMock(return_value=True)
-        res_noz = await flow.async_step_legacy(
-            {CONF_EMAIL: "a@b.c", CONF_API_KEY: "k"}
-        )
+        res_noz = await flow.async_step_legacy({CONF_EMAIL: "a@b.c", CONF_API_KEY: "k"})
         assert res_noz["errors"]["base"] == "no_zones"
 
         client.verify_auth = AsyncMock(side_effect=CloudflareError("err"))
-        res_err = await flow.async_step_legacy(
-            {CONF_EMAIL: "a@b.c", CONF_API_KEY: "k"}
-        )
+        res_err = await flow.async_step_legacy({CONF_EMAIL: "a@b.c", CONF_API_KEY: "k"})
         assert res_err["errors"]["base"] == "cannot_connect"
 
         client.verify_auth = AsyncMock(return_value=True)
         client.get_zones = AsyncMock(return_value=[{"id": "z1", "name": "ex.com"}])
-        res_ok = await flow.async_step_legacy(
-            {CONF_EMAIL: "a@b.c", CONF_API_KEY: "k"}
-        )
+        res_ok = await flow.async_step_legacy({CONF_EMAIL: "a@b.c", CONF_API_KEY: "k"})
         assert res_ok["step_id"] == "select_zones"
 
     res_done = await flow.async_step_select_zones(
@@ -244,7 +243,11 @@ async def test_options_flow_all_steps(hass: MagicMock) -> None:
     )
 
     entry = MagicMock()
-    entry.data = {CONF_API_TOKEN: "old_tok", CONF_ZONES: ["z1"], CONF_ENABLE_DDNS: False}
+    entry.data = {
+        CONF_API_TOKEN: "old_tok",
+        CONF_ZONES: ["z1"],
+        CONF_ENABLE_DDNS: False,
+    }
     entry.options = {}
     entry.runtime_data = coord
 

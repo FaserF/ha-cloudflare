@@ -75,7 +75,9 @@ async def test_binary_sensor_setup_and_entities(monkeypatch) -> None:
     assert len(added) == 9
 
     # Tunnel sensors
-    t1, t2 = [e for e in added if isinstance(e, binary_sensor.CloudflareTunnelBinarySensor)]
+    t1, t2 = [
+        e for e in added if isinstance(e, binary_sensor.CloudflareTunnelBinarySensor)
+    ]
     assert t1.is_on is True
     assert t1.extra_state_attributes["connector_version"] == "2026.2.0"
     assert t2.is_on is False
@@ -84,7 +86,9 @@ async def test_binary_sensor_setup_and_entities(monkeypatch) -> None:
 
     # Health check sensor
     hc = next(
-        e for e in added if isinstance(e, binary_sensor.CloudflareHealthCheckBinarySensor)
+        e
+        for e in added
+        if isinstance(e, binary_sensor.CloudflareHealthCheckBinarySensor)
     )
     assert hc.is_on is True
     assert "acc_1/example.com" in hc.device_info["configuration_url"]

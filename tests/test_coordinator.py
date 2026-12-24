@@ -75,7 +75,9 @@ async def test_coordinator_full_update_and_ddns(hass: MagicMock) -> None:
         ]
     )
     coord.client.get_accounts = AsyncMock(return_value=[])
-    coord.client.get_zone_settings = AsyncMock(return_value=[{"id": "dev", "value": "off"}])
+    coord.client.get_zone_settings = AsyncMock(
+        return_value=[{"id": "dev", "value": "off"}]
+    )
     coord.client.get_dns_records = AsyncMock(
         return_value=[
             {
@@ -105,14 +107,18 @@ async def test_coordinator_full_update_and_ddns(hass: MagicMock) -> None:
         side_effect=[[{"id": "w1"}], [{"id": "c1"}]]
     )
     coord.client.get_tunnels = AsyncMock(return_value=[{"id": "t1", "name": "tun"}])
-    coord.client.get_tunnel_connections = AsyncMock(return_value=[{"version": "2026.1"}])
+    coord.client.get_tunnel_connections = AsyncMock(
+        return_value=[{"version": "2026.1"}]
+    )
     coord.client.get_workers = AsyncMock(return_value=[{"id": "wk1"}])
     coord.client.get_turnstile_widgets = AsyncMock(return_value=[{"sitekey": "sk1"}])
     coord.client.get_access_apps = AsyncMock(return_value=[{"id": "app1"}])
     coord.client.get_pages_projects = AsyncMock(return_value=[{"name": "web"}])
     coord.client.get_gateway_rules = AsyncMock(return_value=[{"id": "gw1"}])
     coord.client.get_load_balancer_pools = AsyncMock(return_value=[{"id": "lb1"}])
-    coord.client.get_registrar_domains = AsyncMock(return_value=[{"name": "example.com"}])
+    coord.client.get_registrar_domains = AsyncMock(
+        return_value=[{"name": "example.com"}]
+    )
     coord.client.get_images_stats = AsyncMock(side_effect=CloudflareError("no images"))
     coord.client.get_ai_gateways = AsyncMock(return_value=[{"id": "ai1"}])
     coord.client.get_mcp_portals = AsyncMock(return_value=[{"id": "mcp1"}])

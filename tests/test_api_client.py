@@ -300,7 +300,10 @@ async def test_api_part1_graphql_analytics_and_firewall() -> None:
                 "zones": [
                     {
                         "httpRequests1dGroups": [
-                            {"sum": {"requests": 100, "bytes": 200}, "uniq": {"uniques": 12}}
+                            {
+                                "sum": {"requests": 100, "bytes": 200},
+                                "uniq": {"uniques": 12},
+                            }
                         ]
                     }
                 ]

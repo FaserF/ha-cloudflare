@@ -26,7 +26,13 @@ def _coord_with_data(data: dict) -> MagicMock:
 @pytest.mark.asyncio
 async def test_sensor_platform_setup_and_core_sensors(monkeypatch) -> None:
     """Test sensor.async_setup_entry and core analytics/worker/turnstile/firewall sensors."""
-    for mod in (sensor, sensor_pages, sensor_pages_account, sensor_pages_extra, ai_sensors):
+    for mod in (
+        sensor,
+        sensor_pages,
+        sensor_pages_account,
+        sensor_pages_extra,
+        ai_sensors,
+    ):
         monkeypatch.setattr(mod, "DeviceInfo", dict)
 
     coord = _coord_with_data(
@@ -57,7 +63,9 @@ async def test_sensor_platform_setup_and_core_sensors(monkeypatch) -> None:
                 }
             },
             "workers": [{"id": "wk_1"}],
-            "turnstile_widgets": [{"sitekey": "sk_1", "name": "Login", "mode": "managed"}],
+            "turnstile_widgets": [
+                {"sitekey": "sk_1", "name": "Login", "mode": "managed"}
+            ],
             "pages_projects": [
                 {
                     "name": "docs-site",
@@ -120,8 +128,12 @@ async def test_sensor_platform_setup_and_core_sensors(monkeypatch) -> None:
     assert len(added) == 26
 
     # Analytics
-    req_s = next(e for e in added if getattr(e, "_attr_unique_id", "") == "z1_analytics_requests")
-    bytes_s = next(e for e in added if getattr(e, "_attr_unique_id", "") == "z1_analytics_bytes")
+    req_s = next(
+        e for e in added if getattr(e, "_attr_unique_id", "") == "z1_analytics_requests"
+    )
+    bytes_s = next(
+        e for e in added if getattr(e, "_attr_unique_id", "") == "z1_analytics_bytes"
+    )
     assert req_s.native_value == 1200
     assert bytes_s.native_value == 2.0
     assert "acc_1/example.com" in req_s.device_info["configuration_url"]
@@ -151,7 +163,13 @@ async def test_sensor_platform_setup_and_core_sensors(monkeypatch) -> None:
 
 def test_pages_extra_account_and_ai_sensors(monkeypatch) -> None:
     """Test Pages, Certificate, Registrar, Images, Ratelimit, CacheRatio, AI & MCP sensors."""
-    for mod in (sensor, sensor_pages, sensor_pages_account, sensor_pages_extra, ai_sensors):
+    for mod in (
+        sensor,
+        sensor_pages,
+        sensor_pages_account,
+        sensor_pages_extra,
+        ai_sensors,
+    ):
         monkeypatch.setattr(mod, "DeviceInfo", dict)
     monkeypatch.setattr(
         sensor_pages.CoordinatorEntity,
@@ -223,7 +241,9 @@ def test_pages_extra_account_and_ai_sensors(monkeypatch) -> None:
     p_time = sensor_pages.CloudflarePagesLastDeployedSensor(coord, "docs-site")
     p_branch = sensor_pages.CloudflarePagesBranchSensor(coord, "docs-site")
     p_url = sensor_pages.CloudflarePagesUrlSensor(coord, "docs-site")
-    p_stage = sensor_pages_extra.CloudflarePagesDeploymentStageSensor(coord, "docs-site")
+    p_stage = sensor_pages_extra.CloudflarePagesDeploymentStageSensor(
+        coord, "docs-site"
+    )
     p_env = sensor_pages_extra.CloudflarePagesEnvironmentSensor(coord, "docs-site")
     p_trig = sensor_pages_extra.CloudflarePagesTriggerTypeSensor(coord, "docs-site")
     p_hash = sensor_pages_extra.CloudflarePagesCommitHashSensor(coord, "docs-site")
@@ -275,7 +295,11 @@ def test_pages_extra_account_and_ai_sensors(monkeypatch) -> None:
             }
         },
         "registrar_domains": [
-            {"name": "example.com", "registry_expires_at": "2028-06-01T00:00:00Z", "auto_renew": False}
+            {
+                "name": "example.com",
+                "registry_expires_at": "2028-06-01T00:00:00Z",
+                "auto_renew": False,
+            }
         ],
         "images_stats": {"count": {"current": 5, "allowed": 100}},
         "ratelimit": {"remaining": 500, "reset": 120},
@@ -287,11 +311,15 @@ def test_pages_extra_account_and_ai_sensors(monkeypatch) -> None:
     assert cert_s.native_value == datetime(2026, 12, 31, 0, 0, tzinfo=UTC)
     assert "acc_1/example.com" in cert_s.device_info["configuration_url"]
 
-    reg_s = sensor_pages_extra.CloudflareRegistrarDomainSensor(coord, {"name": "example.com"})
+    reg_s = sensor_pages_extra.CloudflareRegistrarDomainSensor(
+        coord, {"name": "example.com"}
+    )
     assert reg_s.native_value == datetime(2028, 6, 1, 0, 0, tzinfo=UTC)
     assert reg_s.extra_state_attributes["auto_renew"] is False
     assert "acc_1" in reg_s.device_info["configuration_url"]
-    coord.data["registrar_domains"] = [{"name": "example.com", "registry_expires_at": "bad"}]
+    coord.data["registrar_domains"] = [
+        {"name": "example.com", "registry_expires_at": "bad"}
+    ]
     assert reg_s.native_value is None
     coord.data["registrar_domains"] = []
     assert reg_s.native_value is None
@@ -312,13 +340,17 @@ def test_pages_extra_account_and_ai_sensors(monkeypatch) -> None:
     assert cr_s.extra_state_attributes["total_bandwidth_mb"] == 0.0
     assert "acc_1/example.com" in cr_s.device_info["configuration_url"]
 
-    tt_s = sensor_pages_account.CloudflareTopThreatCountrySensor(coord, "z1", "example.com")
+    tt_s = sensor_pages_account.CloudflareTopThreatCountrySensor(
+        coord, "z1", "example.com"
+    )
     assert tt_s.native_value == "No threats"
     assert "acc_1/example.com" in tt_s.device_info["configuration_url"]
     coord.data["zones"]["z1"]["firewall_events"] = []
     assert tt_s.native_value == "No threats"
 
-    tun_s = sensor_pages_account.CloudflareTunnelSensor(coord, {"id": "t1", "name": "tun"})
+    tun_s = sensor_pages_account.CloudflareTunnelSensor(
+        coord, {"id": "t1", "name": "tun"}
+    )
     assert tun_s.native_value == "degraded"
     assert "acc_1" in tun_s.device_info["configuration_url"]
     coord.data["tunnels"] = []

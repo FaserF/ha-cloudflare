@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime
 from typing import Any
 
@@ -232,8 +233,10 @@ class CloudflareRegistrarDomainSensor(
                 if expires_at:
                     try:
                         return datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
-                    except ValueError:
-                        pass
+                    except ValueError as exc:
+                        logging.getLogger(__name__).debug(
+                            "Invalid registrar expiry %r: %s", expires_at, exc
+                        )
         return None
 
     @property

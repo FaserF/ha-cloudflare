@@ -57,8 +57,10 @@ class _CloudflareApiClientPart2Mixin:
                                     self.last_ratelimit["remaining"] = int(p[2:])
                                 elif p.startswith("t="):
                                     self.last_ratelimit["reset"] = int(p[2:])
-                        except (ValueError, IndexError):
-                            pass
+                        except (ValueError, IndexError) as exc:
+                            _LOGGER.debug(
+                                "Ignoring malformed ratelimit header: %s", exc
+                            )
                     elif "X-Ratelimit-Remaining" in response.headers:
                         self.last_ratelimit["remaining"] = int(
                             response.headers["X-Ratelimit-Remaining"]
@@ -193,24 +195,24 @@ class _CloudflareApiClientPart2Mixin:
                 try:
                     await self.get_gateway_rules(acc_id)
                     results["zt"] = True
-                except (CloudflareError, aiohttp.ClientError, KeyError):
-                    pass
+                except (CloudflareError, aiohttp.ClientError, KeyError) as exc:
+                    _LOGGER.debug("Zero Trust probe failed for %s: %s", acc_id, exc)
 
             # Workers Probe
             if not results["workers"]:
                 try:
                     await self.get_workers(acc_id)
                     results["workers"] = True
-                except (CloudflareError, aiohttp.ClientError, KeyError):
-                    pass
+                except (CloudflareError, aiohttp.ClientError, KeyError) as exc:
+                    _LOGGER.debug("Workers probe failed for %s: %s", acc_id, exc)
 
             # Registrar Probe
             if not results["registrar"]:
                 try:
                     await self.get_registrar_domains(acc_id)
                     results["registrar"] = True
-                except (CloudflareError, aiohttp.ClientError, KeyError):
-                    pass
+                except (CloudflareError, aiohttp.ClientError, KeyError) as exc:
+                    _LOGGER.debug("Registrar probe failed for %s: %s", acc_id, exc)
 
         return results
 
