@@ -28,9 +28,9 @@ Homeassistant Integration to interact with Cloudflare Cloud with advanced featur
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## 📖 Website, Live Demo & Documentation
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-cloudflare/](https://faserf.github.io/ha-cloudflare/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the website & interactive documentation at **[https://faserf.github.io/ha-cloudflare/](https://faserf.github.io/ha-cloudflare/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [📦 Installation](https://faserf.github.io/ha-cloudflare/installation/) · [⚙️ Configuration](https://faserf.github.io/ha-cloudflare/configuration/) · [🛠️ Troubleshooting](https://faserf.github.io/ha-cloudflare/troubleshooting/) · [🧪 Development](https://faserf.github.io/ha-cloudflare/development/) · [🛡️ Security](https://faserf.github.io/ha-cloudflare/security/) · [📄 Automations](https://faserf.github.io/ha-cloudflare/automations/) · [📄 Services](https://faserf.github.io/ha-cloudflare/services/) · [📄 Support](https://faserf.github.io/ha-cloudflare/support/)
 <!-- readme:docs-end -->
