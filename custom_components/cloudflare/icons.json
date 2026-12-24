@@ -1,0 +1,10 @@
+{
+  "services": {
+    "purge_cache": "mdi:broom",
+    "update_dns_record": "mdi:dns",
+    "create_dns_record": "mdi:plus-network",
+    "update_records": "mdi:sync",
+    "generate_ssl_certificate": "mdi:certificate",
+    "migrate_openssl_addon": "mdi:shield-sync"
+  }
+}
