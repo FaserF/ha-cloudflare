@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Cloudflare%20Advanced&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Homeassistant%20Integration%20to%20interact%20with%20Cloudflare%20Cloud%20with%20advanced%20features%20over...&descAlignY=68&descSize=18" alt="Cloudflare Advanced Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-cloudflare" alt="Cloudflare Advanced Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # Cloudflare Advanced
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-cloudflare/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-cloudflare/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-cloudflare/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-cloudflare/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-cloudflare/latest/cloudflare.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-cloudflare/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-cloudflare?style=flat-square)](https://github.com/FaserF/ha-cloudflare/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-cloudflare.svg?style=flat-square)](LICENSE)
@@ -21,16 +21,13 @@ Homeassistant Integration to interact with Cloudflare Cloud with advanced featur
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-cloudflare/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-cloudflare/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-cloudflare/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-cloudflare/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## 📖 Website, Live Demo & Documentation
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-cloudflare/](https://faserf.github.io/ha-cloudflare/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the website & interactive documentation at **[https://faserf.github.io/ha-cloudflare/](https://faserf.github.io/ha-cloudflare/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [📦 Installation](https://faserf.github.io/ha-cloudflare/installation/) · [⚙️ Configuration](https://faserf.github.io/ha-cloudflare/configuration/) · [🛠️ Troubleshooting](https://faserf.github.io/ha-cloudflare/troubleshooting/) · [🧪 Development](https://faserf.github.io/ha-cloudflare/development/) · [🛡️ Security](https://faserf.github.io/ha-cloudflare/security/) · [📄 Automations](https://faserf.github.io/ha-cloudflare/automations/) · [📄 Services](https://faserf.github.io/ha-cloudflare/services/) · [📄 Support](https://faserf.github.io/ha-cloudflare/support/)
 <!-- readme:docs-end -->
