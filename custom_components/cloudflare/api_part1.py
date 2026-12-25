@@ -117,7 +117,10 @@ class _CloudflareApiClientPart1Mixin:
         for attempt in range(2):
             try:
                 async with self.session.post(
-                    GRAPHQL_URL, headers=self._headers, json={"query": query}
+                    GRAPHQL_URL,
+                    headers=self._headers,
+                    json={"query": query},
+                    timeout=aiohttp.ClientTimeout(total=30),
                 ) as response:
                     if response.status != 200:
                         _LOGGER.warning(
@@ -281,7 +284,10 @@ class _CloudflareApiClientPart1Mixin:
         for attempt in range(2):
             try:
                 async with self.session.post(
-                    GRAPHQL_URL, headers=self._headers, json={"query": query}
+                    GRAPHQL_URL,
+                    headers=self._headers,
+                    json={"query": query},
+                    timeout=aiohttp.ClientTimeout(total=30),
                 ) as response:
                     if response.status != 200:
                         _LOGGER.warning(

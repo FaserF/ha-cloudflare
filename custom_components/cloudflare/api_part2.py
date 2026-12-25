@@ -44,7 +44,11 @@ class _CloudflareApiClientPart2Mixin:
         for attempt in range(2):
             try:
                 async with self.session.request(
-                    method, url, headers=self._headers, json=json_data
+                    method,
+                    url,
+                    headers=self._headers,
+                    json=json_data,
+                    timeout=aiohttp.ClientTimeout(total=30),
                 ) as response:
                     # Track rate limits
                     if "Ratelimit" in response.headers:
