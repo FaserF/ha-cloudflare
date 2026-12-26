@@ -118,8 +118,8 @@ class CloudflareAdvancedConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 {
                     vol.Required("auth_type", default="token"): vol.In(
                         {
-                            "token": "API Token (Empfohlen)",
-                            "legacy": "E-Mail + Globaler API Key",
+                            "token": "API Token (Recommended)",
+                            "legacy": "Email + Global API Key",
                         }
                     )
                 }
@@ -365,3 +365,65 @@ class CloudflareAdvancedConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 account_name = f"Cloudflare ({acc_name})"
 
         return await self.async_finish_with_privacy(title=account_name, data=data)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Handle reconfiguration of credentials and zones for an existing entry."""
+        entry = self._get_reconfigure_entry()
+        is_token_auth = CONF_API_TOKEN in entry.data or not entry.data.get(CONF_EMAIL)
+        errors: dict[str, str] = {}
+
+        if user_input is not None:
+            session = async_get_clientsession(self.hass)
+            try:
+                if is_token_auth:
+                    token = str(user_input.get(CONF_API_TOKEN) or "").strip()
+                    client = CloudflareApiClient(session, api_token=token)
+                    data_updates: dict[str, Any] = {CONF_API_TOKEN: token}
+                else:
+                    email = str(user_input.get(CONF_EMAIL) or "").strip()
+                    api_key = str(user_input.get(CONF_API_KEY) or "").strip()
+                    client = CloudflareApiClient(
+                        session, email=email, api_key=api_key
+                    )
+                    data_updates = {CONF_EMAIL: email, CONF_API_KEY: api_key}
+
+                if not await client.verify_auth():
+                    errors["base"] = "invalid_auth"
+                else:
+                    zones = await client.get_zones()
+                    if not zones:
+                        errors["base"] = "no_zones"
+                    else:
+                        return await self.async_reconfigure_entry(data_updates)
+            except (CloudflareError, aiohttp.ClientError):
+                _LOGGER.exception("Exception in async_step_reconfigure")
+                errors["base"] = "cannot_connect"
+
+        if is_token_auth:
+            current_token = entry.options.get(
+                CONF_API_TOKEN, entry.data.get(CONF_API_TOKEN, "")
+            )
+            schema = vol.Schema(
+                {vol.Required(CONF_API_TOKEN, default=current_token): str}
+            )
+        else:
+            current_email = entry.options.get(
+                CONF_EMAIL, entry.data.get(CONF_EMAIL, "")
+            )
+            current_key = entry.options.get(
+                CONF_API_KEY, entry.data.get(CONF_API_KEY, "")
+            )
+            schema = vol.Schema(
+                {
+                    vol.Required(CONF_EMAIL, default=current_email): str,
+                    vol.Required(CONF_API_KEY, default=current_key): str,
+                }
+            )
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=schema,
+            errors=errors,
+        )

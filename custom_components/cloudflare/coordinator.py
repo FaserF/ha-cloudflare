@@ -17,6 +17,11 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 
+try:
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
+
 from .api import CloudflareApiClient
 from .const import (
     CONF_API_KEY,
@@ -370,7 +375,11 @@ class CloudflareAdvancedCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
             return data
 
-        except (CloudflareError, aiohttp.ClientError) as err:
+        except aiohttp.ClientError as err:
+            raise UpdateFailedUnreachable(
+                f"Unable to reach Cloudflare API: {err}"
+            ) from err
+        except CloudflareError as err:
             raise UpdateFailed(
                 f"Error communicating with Cloudflare API: {err}"
             ) from err

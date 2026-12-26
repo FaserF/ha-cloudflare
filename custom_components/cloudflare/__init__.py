@@ -27,6 +27,7 @@ from .const import (
 from .coordinator import CloudflareAdvancedCoordinator
 from .exceptions import CloudflareError
 from .frontend import async_setup_frontend
+from .pii_migration import async_sanitize_entry_and_registry
 from .repairs import (
     async_clear_entry_repairs,
     async_create_legacy_domain_repair,
@@ -233,6 +234,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: CloudflareConfigEntry) -> bool:
     """Set up Cloudflare Advanced from a config entry."""
+    await async_sanitize_entry_and_registry(
+        hass,
+        entry,
+        "Cloudflare Advanced",
+        pii_pattern=r"(?i)^cloudflare\s*\(.+\)$|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\b(?:[a-z0-9-]+\.)+(?:de|com|net|org|eu|io|test)\b",
+    )
     if not hass.services.has_service(DOMAIN, "purge_cache"):
         async_setup_services(hass)
 

@@ -5,12 +5,14 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+import aiohttp
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import CloudflareAdvancedCoordinator
+from .exceptions import CloudflareError
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -83,7 +85,7 @@ class CloudflareWafRuleSwitch(
 
         return DeviceInfo(
             identifiers={(DOMAIN, self._zone_id)},
-            name=self._zone_name,
+            name=f"Cloudflare Zone ({self._zone_id[:6]})",
             model="Cloudflare Zone Management",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -158,7 +160,7 @@ class CloudflareCacheRuleSwitch(
 
         return DeviceInfo(
             identifiers={(DOMAIN, self._zone_id)},
-            name=self._zone_name,
+            name=f"Cloudflare Zone ({self._zone_id[:6]})",
             model="Cloudflare Zone Management",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -266,6 +268,7 @@ class CloudflareDnsRecordProxySwitch(
         self._record_name = record["name"]
         self._record_type = record["type"]
         self._attr_unique_id = f"dns_proxy_{self._record_id}"
+        self._attr_suggested_object_id = f"dns_proxy_{self._record_id[:8]}"
         self._attr_translation_key = "dns_proxy"
         self._attr_translation_placeholders = {
             "record_name": self._record_name,
@@ -341,8 +344,106 @@ class CloudflareDnsRecordProxySwitch(
 
         return DeviceInfo(
             identifiers={(DOMAIN, self._zone_id)},
-            name=self._zone_name,
+            name=f"Cloudflare Zone ({self._zone_id[:6]})",
             model="Cloudflare Zone Management",
+            manufacturer="Cloudflare",
+            configuration_url=config_url,
+        )
+
+
+class CloudflareGatewayRuleSwitch(
+    CoordinatorEntity[CloudflareAdvancedCoordinator], SwitchEntity
+):
+    """Switch for a Cloudflare Zero Trust Gateway Rule."""
+
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(
+        self,
+        coordinator: CloudflareAdvancedCoordinator,
+        rule: dict[str, Any],
+    ) -> None:
+        """Initialize the switch."""
+        super().__init__(coordinator)
+        self._rule_id = rule["id"]
+        self._rule = rule
+        self._attr_unique_id = f"gateway_rule_{self._rule_id}"
+        self._attr_translation_key = "gateway_rule"
+        self._attr_has_entity_name = True
+
+        rule_name = rule.get("name", "Gateway Rule")
+        self._attr_translation_placeholders = {"rule_name": rule_name}
+
+    @property
+    def is_on(self) -> bool:
+        """Return true if the rule is active."""
+        rules = self.coordinator.data.get("gateway_rules", [])
+        for r in rules:
+            if r["id"] == self._rule_id:
+                return r.get("enabled", False)
+        return False
+
+    async def _update_rule(self, enabled: bool) -> None:
+        """Update the rule enabled status."""
+        zones = self.coordinator.data.get("zones", {})
+        account_id = None
+        if zones:
+            account_id = (
+                next(iter(zones.values())).get("info", {}).get("account", {}).get("id")
+            )
+
+        if not account_id:
+            try:
+                accounts = await self.coordinator.client.get_accounts()
+                if accounts:
+                    account_id = accounts[0]["id"]
+            except (CloudflareError, aiohttp.ClientError, KeyError) as err:
+                _LOGGER.debug("Failed to get accounts for switch: %s", err)
+
+        if not account_id:
+            return
+
+        payload = {
+            "name": self._rule.get("name", ""),
+            "enabled": enabled,
+            "action": self._rule.get("action", ""),
+            "filters": self._rule.get("filters", []),
+            "conditions": self._rule.get("conditions", []),
+            "description": self._rule.get("description", ""),
+            "rule_settings": self._rule.get("rule_settings", {}),
+        }
+        await self.coordinator.client.update_gateway_rule(
+            account_id, self._rule_id, payload
+        )
+        await self.coordinator.async_request_refresh()
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn the rule on."""
+        await self._update_rule(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn the rule off."""
+        await self._update_rule(False)
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Device info for Account level."""
+        config_url = "https://dash.cloudflare.com"
+        zones = self.coordinator.data.get("zones", {})
+        if zones:
+            first_zone = next(iter(zones.values()))
+            account_id = first_zone.get("info", {}).get("account", {}).get("id")
+            if account_id:
+                config_url = f"https://dash.cloudflare.com/{account_id}"
+
+        return DeviceInfo(
+            identifiers={
+                (
+                    DOMAIN,
+                    f"cloudflare_account_{(self.coordinator.data or {}).get('account_id') or self.coordinator.config_entry.entry_id}",
+                )
+            },
+            name="Cloudflare Account Resources",
             manufacturer="Cloudflare",
             configuration_url=config_url,
         )

@@ -14,8 +14,24 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .binary_sensor_dns import (
+    CloudflareZoneDkimBinarySensor,
+    CloudflareZoneDmarcBinarySensor,
+    CloudflareZoneSpfBinarySensor,
+)
 from .const import DOMAIN
 from .coordinator import CloudflareAdvancedCoordinator
+
+__all__ = [
+    "CloudflareAccessAppBinarySensor",
+    "CloudflareHealthCheckBinarySensor",
+    "CloudflareLoadBalancerPoolBinarySensor",
+    "CloudflareTunnelBinarySensor",
+    "CloudflareZoneDkimBinarySensor",
+    "CloudflareZoneDmarcBinarySensor",
+    "CloudflareZoneSpfBinarySensor",
+    "async_setup_entry",
+]
 
 
 async def async_setup_entry(
@@ -144,6 +160,7 @@ class CloudflareHealthCheckBinarySensor(
         self._check_id = check["id"]
         self._check_name = check.get("name", self._check_id)
         self._attr_unique_id = f"health_check_{self._check_id}"
+        self._attr_suggested_object_id = f"health_check_{self._check_id[:8]}"
         self._attr_translation_key = "health_check"
         self._attr_has_entity_name = True
         self._attr_translation_placeholders = {"check_name": self._check_name}
@@ -170,7 +187,7 @@ class CloudflareHealthCheckBinarySensor(
 
         return DeviceInfo(
             identifiers={(DOMAIN, self._zone_id)},
-            name=self._zone_name,
+            name=f"Cloudflare Zone ({self._zone_id[:6]})",
             model="Cloudflare Zone Management",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -180,6 +197,7 @@ class CloudflareHealthCheckBinarySensor(
 class CloudflareAccessAppBinarySensor(
     CoordinatorEntity[CloudflareAdvancedCoordinator], BinarySensorEntity
 ):
+    _unrecorded_attributes = frozenset({"domain", "aud", "app_url", "self_hosted_domains"})
     """Binary sensor for Cloudflare Access Applications status."""
 
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
@@ -309,216 +327,6 @@ class CloudflareLoadBalancerPoolBinarySensor(
                 )
             },
             name="Cloudflare Account Resources",
-            manufacturer="Cloudflare",
-            configuration_url=config_url,
-        )
-
-
-class CloudflareZoneDmarcBinarySensor(
-    CoordinatorEntity[CloudflareAdvancedCoordinator], BinarySensorEntity
-):
-    """Binary sensor to check if DMARC is configured/valid for a zone."""
-
-    _attr_entity_registry_enabled_default = False
-    _attr_has_entity_name = True
-
-    def __init__(
-        self,
-        coordinator: CloudflareAdvancedCoordinator,
-        zone_id: str,
-        zone_name: str,
-    ) -> None:
-        """Initialize the DMARC sensor."""
-        super().__init__(coordinator)
-        self._zone_id = zone_id
-        self._zone_name = zone_name
-        self._attr_unique_id = f"dmarc_valid_{self._zone_id}"
-        self._attr_translation_key = "dmarc_valid"
-
-    @property
-    def is_on(self) -> bool:
-        """Return true if DMARC is configured."""
-        zone_data = self.coordinator.data.get("zones", {}).get(self._zone_id, {})
-        dns_records = zone_data.get("dns_records", [])
-        for record in dns_records:
-            if record.get("type") == "TXT":
-                name = record.get("name", "")
-                content = record.get("content", "")
-                if name.startswith("_dmarc") and content.strip().startswith("v=DMARC1"):
-                    return True
-        return False
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return DMARC record attributes."""
-        zone_data = self.coordinator.data.get("zones", {}).get(self._zone_id, {})
-        dns_records = zone_data.get("dns_records", [])
-        for record in dns_records:
-            if record.get("type") == "TXT":
-                name = record.get("name", "")
-                content = record.get("content", "")
-                if name.startswith("_dmarc") and content.strip().startswith("v=DMARC1"):
-                    return {
-                        "record_name": name,
-                        "record_value": content,
-                    }
-        return {}
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Device info for the zone."""
-        zone_data = self.coordinator.data.get("zones", {}).get(self._zone_id, {})
-        account_id = zone_data.get("info", {}).get("account", {}).get("id")
-        config_url = "https://dash.cloudflare.com"
-        if account_id:
-            config_url = f"https://dash.cloudflare.com/{account_id}/{self._zone_name}"
-
-        return DeviceInfo(
-            identifiers={(DOMAIN, self._zone_id)},
-            name=self._zone_name,
-            model="Cloudflare Zone Management",
-            manufacturer="Cloudflare",
-            configuration_url=config_url,
-        )
-
-
-class CloudflareZoneDkimBinarySensor(
-    CoordinatorEntity[CloudflareAdvancedCoordinator], BinarySensorEntity
-):
-    """Binary sensor to check if DKIM is configured/valid for a zone."""
-
-    _attr_entity_registry_enabled_default = False
-    _attr_has_entity_name = True
-
-    def __init__(
-        self,
-        coordinator: CloudflareAdvancedCoordinator,
-        zone_id: str,
-        zone_name: str,
-    ) -> None:
-        """Initialize the DKIM sensor."""
-        super().__init__(coordinator)
-        self._zone_id = zone_id
-        self._zone_name = zone_name
-        self._attr_unique_id = f"dkim_valid_{self._zone_id}"
-        self._attr_translation_key = "dkim_valid"
-
-    @property
-    def is_on(self) -> bool:
-        """Return true if DKIM is configured."""
-        zone_data = self.coordinator.data.get("zones", {}).get(self._zone_id, {})
-        dns_records = zone_data.get("dns_records", [])
-        for record in dns_records:
-            if record.get("type") == "TXT":
-                name = record.get("name", "")
-                if "_domainkey" in name:
-                    return True
-        return False
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return DKIM record attributes."""
-        zone_data = self.coordinator.data.get("zones", {}).get(self._zone_id, {})
-        dns_records = zone_data.get("dns_records", [])
-        dkim_records = []
-        for record in dns_records:
-            if record.get("type") == "TXT":
-                name = record.get("name", "")
-                content = record.get("content", "")
-                if "_domainkey" in name:
-                    dkim_records.append(
-                        {
-                            "record_name": name,
-                            "record_value": content,
-                        }
-                    )
-        if dkim_records:
-            return {
-                "records": dkim_records,
-                "total_dkim_keys": len(dkim_records),
-            }
-        return {}
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Device info for the zone."""
-        zone_data = self.coordinator.data.get("zones", {}).get(self._zone_id, {})
-        account_id = zone_data.get("info", {}).get("account", {}).get("id")
-        config_url = "https://dash.cloudflare.com"
-        if account_id:
-            config_url = f"https://dash.cloudflare.com/{account_id}/{self._zone_name}"
-
-        return DeviceInfo(
-            identifiers={(DOMAIN, self._zone_id)},
-            name=self._zone_name,
-            model="Cloudflare Zone Management",
-            manufacturer="Cloudflare",
-            configuration_url=config_url,
-        )
-
-
-class CloudflareZoneSpfBinarySensor(
-    CoordinatorEntity[CloudflareAdvancedCoordinator], BinarySensorEntity
-):
-    """Binary sensor to check if SPF is configured/valid for a zone."""
-
-    _attr_entity_registry_enabled_default = False
-    _attr_has_entity_name = True
-
-    def __init__(
-        self,
-        coordinator: CloudflareAdvancedCoordinator,
-        zone_id: str,
-        zone_name: str,
-    ) -> None:
-        """Initialize the SPF sensor."""
-        super().__init__(coordinator)
-        self._zone_id = zone_id
-        self._zone_name = zone_name
-        self._attr_unique_id = f"spf_valid_{self._zone_id}"
-        self._attr_translation_key = "spf_valid"
-
-    @property
-    def is_on(self) -> bool:
-        """Return true if SPF is configured."""
-        zone_data = self.coordinator.data.get("zones", {}).get(self._zone_id, {})
-        dns_records = zone_data.get("dns_records", [])
-        for record in dns_records:
-            if record.get("type") == "TXT":
-                content = record.get("content", "")
-                if content.strip().startswith("v=spf1"):
-                    return True
-        return False
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return SPF record attributes."""
-        zone_data = self.coordinator.data.get("zones", {}).get(self._zone_id, {})
-        dns_records = zone_data.get("dns_records", [])
-        for record in dns_records:
-            if record.get("type") == "TXT":
-                name = record.get("name", "")
-                content = record.get("content", "")
-                if content.strip().startswith("v=spf1"):
-                    return {
-                        "record_name": name,
-                        "record_value": content,
-                    }
-        return {}
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Device info for the zone."""
-        zone_data = self.coordinator.data.get("zones", {}).get(self._zone_id, {})
-        account_id = zone_data.get("info", {}).get("account", {}).get("id")
-        config_url = "https://dash.cloudflare.com"
-        if account_id:
-            config_url = f"https://dash.cloudflare.com/{account_id}/{self._zone_name}"
-
-        return DeviceInfo(
-            identifiers={(DOMAIN, self._zone_id)},
-            name=self._zone_name,
-            model="Cloudflare Zone Management",
             manufacturer="Cloudflare",
             configuration_url=config_url,
         )

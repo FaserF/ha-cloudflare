@@ -63,7 +63,7 @@ class CloudflarePurgeCacheButton(
 
         return DeviceInfo(
             identifiers={(DOMAIN, self._zone_id)},
-            name=self._zone_name,
+            name=f"Cloudflare Zone ({self._zone_id[:6]})",
             model="Cloudflare Zone Management",
             manufacturer="Cloudflare",
             configuration_url=config_url,

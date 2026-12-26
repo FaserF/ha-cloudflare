@@ -184,21 +184,23 @@ export function renderCustomView(
                     <h3 class="cf-section-title">Edge Actions</h3>
                     <div class="cf-actions-row">
                       <button
+                        type="button"
                         class="cf-btn cf-btn-primary"
                         @click=${() => actions.onCallService("cloudflare", "purge_cache", {})}
                       >
                         Purge Cache
                       </button>
                       <button
+                        type="button"
                         class="cf-btn"
                         @click=${() => actions.onCallService("cloudflare", "update_records", {})}
                       >
                         Sync DDNS Records
                       </button>
-                      <button class="cf-btn" @click=${actions.onRefresh}>Refresh Telemetry</button>
+                      <button type="button" class="cf-btn" @click=${actions.onRefresh}>Refresh Telemetry</button>
                     </div>
                     ${actions.actionStatus
-                      ? html`<p class="cf-feedback ${actions.actionError ? "cf-feedback-err" : ""}">${actions.actionStatus}</p>`
+                      ? html`<p role="status" aria-live="polite" class="cf-feedback ${actions.actionError ? "cf-feedback-err" : ""}">${actions.actionStatus}</p>`
                       : nothing}
                   </div>
                 `
@@ -221,6 +223,7 @@ export function renderCustomView(
                         ${renderStatusPill(val, isBad ? "warn" : "pos")}
                         ${actions && ent.entity_id.startsWith("switch.")
                           ? html`<button
+                              type="button"
                               class="cf-btn"
                               @click=${() => actions.onCallService("switch", "toggle", { entity_id: ent.entity_id })}
                             >
@@ -228,6 +231,7 @@ export function renderCustomView(
                             </button>`
                           : actions && ent.entity_id.startsWith("button.")
                             ? html`<button
+                                type="button"
                                 class="cf-btn"
                                 @click=${() => actions.onCallService("button", "press", { entity_id: ent.entity_id })}
                               >

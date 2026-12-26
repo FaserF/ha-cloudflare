@@ -48,11 +48,24 @@ export const cloudflarePanelStyles = css`
     transition: transform 140ms ease, border-color 140ms ease;
   }
   .cf-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); }
+  .cf-btn:focus-visible {
+    outline: 2px solid var(--faserf-focus-ring, var(--accent));
+    outline-offset: 2px;
+  }
   .cf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .cf-btn-primary {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--accent-ink, var(--surface));
+  }
+  .cf-btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+  @media (prefers-reduced-motion: reduce) {
+    .cf-btn,
+    .ha-tab-enter {
+      transition: none !important;
+      animation: none !important;
+    }
+    .cf-btn:hover:not(:disabled) { transform: none; }
   }
   .cf-entity-list { display: flex; flex-direction: column; gap: var(--space-2, 8px); }
   .cf-entity-row {

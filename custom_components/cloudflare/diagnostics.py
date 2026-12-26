@@ -17,8 +17,15 @@ TO_REDACT = {
     "email",
     "api_token",
     "api_key",
+    "token",
+    "secret",
+    "client_secret",
+    "password",
+    "authorization",
     "ip",
+    "public_ip",
 }
+ISSUE_KEYS_TO_REDACT = TO_REDACT | {"zone", "zone_name", "domain", "record", "entry_title"}
 
 
 async def async_get_config_entry_diagnostics(
@@ -27,12 +34,10 @@ async def async_get_config_entry_diagnostics(
     """Return diagnostics for a config entry."""
     coordinator = entry.runtime_data
 
-    # Gather raw coordinator data
-    coordinator_data = coordinator.data
+    # Gather raw coordinator data safely
+    coordinator_data = getattr(coordinator, "data", None) or {}
 
-    diagnostics_data = {
+    return {
         "entry": async_redact_data(entry.as_dict(), TO_REDACT),
         "data": async_redact_data(coordinator_data, TO_REDACT),
     }
-
-    return diagnostics_data

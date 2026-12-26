@@ -65,7 +65,7 @@ class MockCoordinatorEntity(MockEntity):
 
 
 # Pre-populate sys.modules
-platforms = ["sensor", "binary_sensor", "switch", "select", "button"]
+platforms = ["sensor", "binary_sensor", "switch", "select", "button", "update"]
 for platform in platforms:
     module_name = f"homeassistant.components.{platform}"
     mock_module = MagicMock()
@@ -75,6 +75,10 @@ for platform in platforms:
     )
     setattr(mock_module, ent_class_name, MockEntity)
     setattr(mock_module, desc_class_name, MockEntityDescription)
+    if platform == "update":
+        mock_module.UpdateEntityFeature = type(
+            "UpdateEntityFeature", (), {"INSTALL": 1, "PROGRESS": 8, "RELEASE_NOTES": 16}
+        )
     sys.modules[module_name] = mock_module
 
 mock_exceptions = MagicMock()

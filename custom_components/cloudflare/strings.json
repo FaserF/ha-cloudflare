@@ -6,12 +6,18 @@
         "data": {
           "auth_type": "Authentication Method"
         },
+        "data_description": {
+          "auth_type": "Choose between a scoped Cloudflare API Token (recommended) or legacy Email + Global API Key."
+        },
         "title": "Set up Cloudflare Advanced"
       },
       "token": {
         "description": "Enter your Cloudflare API Token.",
         "data": {
           "api_token": "API Token"
+        },
+        "data_description": {
+          "api_token": "Scoped Cloudflare API Token with permissions for the zones and features you want to monitor."
         }
       },
       "verify_token": {
@@ -22,6 +28,10 @@
         "data": {
           "email": "Email",
           "api_key": "Global API Key"
+        },
+        "data_description": {
+          "email": "Email address associated with your Cloudflare account.",
+          "api_key": "Global API Key from your Cloudflare profile (full account access)."
         }
       },
       "select_zones": {
@@ -30,12 +40,34 @@
           "zones": "Zones",
           "enable_ddns": "Enable DDNS (Select A records in next step)",
           "metrics_url": "metrics_url (Optional, e.g. http://localhost:20241/metrics)"
+        },
+        "data_description": {
+          "zones": "Cloudflare DNS zones to monitor and expose as devices in Home Assistant.",
+          "enable_ddns": "Automatically update selected A records with your current public IPv4 address.",
+          "metrics_url": "Optional local cloudflared Prometheus metrics endpoint URL for connector telemetry."
         }
       },
       "select_records": {
         "description": "Select the A records you want to keep updated with your public IP address.",
         "data": {
           "records": "DNS Records"
+        },
+        "data_description": {
+          "records": "DNS A records to keep synchronized with your current public IPv4 address."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Cloudflare Advanced",
+        "description": "Update your Cloudflare authentication credentials.",
+        "data": {
+          "api_token": "API Token",
+          "email": "Email",
+          "api_key": "Global API Key"
+        },
+        "data_description": {
+          "api_token": "New scoped Cloudflare API Token with access to your configured zones.",
+          "email": "Email address associated with your Cloudflare account.",
+          "api_key": "Global API Key from your Cloudflare profile."
         }
       },
       "privacy": {
@@ -45,6 +77,11 @@
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
           "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        },
+        "data_description": {
+          "privacy_accepted": "Required confirmation that you understand how this integration accesses Cloudflare APIs.",
+          "sentinel_issues_opt_in": "Opt in to sharing redacted error reports through HA Sentinel when installed.",
+          "sentinel_analytics_opt_in": "Opt in to sharing anonymous feature usage counters through HA Sentinel when installed."
         }
       }
     },
@@ -87,12 +124,23 @@
           "enable_ddns": "Enable DDNS (Update A records with public IP)",
           "metrics_url": "metrics_url (Optional, e.g. http://localhost:20241/metrics)"
         },
+        "data_description": {
+          "api_token": "Scoped Cloudflare API Token used to authenticate API requests.",
+          "email": "Email address associated with your Cloudflare account.",
+          "api_key": "Global API Key from your Cloudflare profile.",
+          "update_interval": "Polling interval in seconds between Cloudflare API refreshes (10–3600).",
+          "enable_ddns": "Automatically update selected A records with your current public IPv4 address.",
+          "metrics_url": "Optional local cloudflared Prometheus metrics endpoint URL for connector telemetry."
+        },
         "sections": {
           "github_api": {
             "name": "GitHub API (Optional)",
             "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
             "data": {
               "github_token": "GitHub Personal Access Token (optional override)"
+            },
+            "data_description": {
+              "github_token": "Optional personal access token to increase GitHub release-check rate limits for self-updates."
             }
           }
         }
@@ -101,6 +149,9 @@
         "description": "Select the DNS A-records you want to keep updated with your public IP.",
         "data": {
           "records": "DNS Records"
+        },
+        "data_description": {
+          "records": "DNS A records to keep synchronized with your current public IPv4 address."
         }
       },
       "verify_token": {
@@ -287,6 +338,9 @@
       },
       "access_app": {
         "name": "Access Application {app_name}"
+      },
+      "lb_pool": {
+        "name": "Load Balancer Pool {pool_name}"
       },
       "dmarc_valid": {
         "name": "DMARC Valid"

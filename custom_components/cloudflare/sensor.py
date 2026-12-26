@@ -172,7 +172,7 @@ class CloudflareAnalyticsSensor(
 
         return DeviceInfo(
             identifiers={(DOMAIN, self._zone_id)},
-            name=self._zone_name,
+            name=f"Cloudflare Zone ({self._zone_id[:6]})",
             model="Cloudflare Zone Management",
             manufacturer="Cloudflare",
             configuration_url=config_url,
@@ -279,6 +279,7 @@ class CloudflareTurnstileSensor(
 class CloudflareFirewallEventSensor(
     CoordinatorEntity[CloudflareAdvancedCoordinator], SensorEntity
 ):
+    _unrecorded_attributes = frozenset({"client_ip", "source", "user_agent", "path", "events"})
     """Sensor for Cloudflare Firewall/Security events."""
 
     _attr_icon = "mdi:shield-lock"
@@ -332,7 +333,7 @@ class CloudflareFirewallEventSensor(
 
         return DeviceInfo(
             identifiers={(DOMAIN, self._zone_id)},
-            name=self._zone_name,
+            name=f"Cloudflare Zone ({self._zone_id[:6]})",
             model="Cloudflare Zone Management",
             manufacturer="Cloudflare",
             configuration_url=config_url,
