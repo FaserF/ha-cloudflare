@@ -156,6 +156,17 @@
       },
       "verify_token": {
         "description": "Die folgenden Berechtigungen wurden für deinen Token erkannt:\n\n{permissions}\n\nKlicke auf ABSENDEN, um fortzufahren, wenn du mit den erkannten Funktionen zufrieden bist."
+      },
+      "backup_init": {
+        "title": "Backup konfigurieren",
+        "data": {
+          "auto_backup": "Automatisches Backup vor Update",
+          "backup_retention_days": "Backup-Retentionzeitraum (Tage)"
+        },
+        "data_description": {
+          "auto_backup": "Speichert ein lokales Backup unter /config/backups vor dem Aktualisieren.",
+          "backup_retention_days": "Anzahl Tage, um lokale Backups aufzubewahren, bevor ältere Dateien entfernt werden."
+        }
       }
     }
   },

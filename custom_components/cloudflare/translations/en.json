@@ -156,6 +156,17 @@
       },
       "verify_token": {
         "description": "The following permissions were detected for your token:\n\n{permissions}\n\nClick SUBMIT to continue if you are satisfied with the detected capabilities."
+      },
+      "backup_init": {
+        "title": "Configure Backup",
+        "data": {
+          "auto_backup": "Automatic Backup before Update",
+          "backup_retention_days": "Backup retention period (days)"
+        },
+        "data_description": {
+          "auto_backup": "Saves a local backup under /config/backups before applying an update.",
+          "backup_retention_days": "Number of days to keep local backups before pruning older files."
+        }
       }
     }
   },

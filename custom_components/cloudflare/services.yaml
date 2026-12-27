@@ -1,169 +1,170 @@
-purge_cache:
-  name: Purge Cache
-  description: Purge the Cloudflare cache for a given zone.
-  fields:
-    zone_id:
-      name: Zone ID
-      description: The Cloudflare Zone ID.
-      required: true
-      example: "f782b2d8e20acb5a4892e668d9d11973"
-      selector:
-        text:
-    purge_everything:
-      name: Purge everything
-      description: Purge all cached assets.
-      required: false
-      default: true
-      selector:
-        boolean:
-    files:
-      name: Files
-      description: Specific URLs to purge.
-      required: false
-      selector:
-        object:
-
-update_dns_record:
-  name: Update DNS Record
-  description: Update an existing DNS record in a Cloudflare zone.
-  fields:
-    zone_id:
-      name: Zone ID
-      description: The Cloudflare Zone ID.
-      required: true
-      example: "f782b2d8e20acb5a4892e668d9d11973"
-      selector:
-        text:
-    record_id:
-      name: Record ID
-      description: The Cloudflare DNS Record ID.
-      required: true
-      example: "b3e72d1c93a271a3b9d72c81f8291c"
-      selector:
-        text:
-    name:
-      name: Name
-      description: The DNS record name (e.g. sub.example.com).
-      required: true
-      example: "sub.example.com"
-      selector:
-        text:
-    type:
-      name: Type
-      description: The DNS record type (e.g. A, AAAA, CNAME, TXT).
-      required: true
-      example: "A"
-      selector:
-        text:
-    content:
-      name: Content
-      description: The DNS record content (e.g. IP address, target domain).
-      required: true
-      example: "192.168.1.1"
-      selector:
-        text:
-    proxied:
-      name: Proxied
-      description: Whether the record is proxied by Cloudflare.
-      required: false
-      default: true
-      selector:
-        boolean:
-    ttl:
-      name: TTL
-      description: Time to Live in seconds (1 for automatic).
-      required: false
-      default: 1
-      selector:
-        number:
-          min: 1
-          max: 86400
-          step: 1
-          mode: box
-
+create_backup:
+  description: Create a configuration or state backup archive under /config/backups.
+  name: Create Backup
 create_dns_record:
-  name: Create DNS Record
   description: Create a new DNS record in a Cloudflare zone.
   fields:
-    zone_id:
-      name: Zone ID
-      description: The Cloudflare Zone ID.
-      required: true
-      example: "f782b2d8e20acb5a4892e668d9d11973"
-      selector:
-        text:
-    name:
-      name: Name
-      description: The DNS record name (e.g. sub.example.com).
-      required: true
-      example: "sub.example.com"
-      selector:
-        text:
-    type:
-      name: Type
-      description: The DNS record type (e.g. A, AAAA, CNAME, TXT).
-      required: true
-      example: "A"
-      selector:
-        text:
     content:
-      name: Content
       description: The DNS record content (e.g. IP address, target domain).
+      example: 192.168.1.1
+      name: Content
       required: true
-      example: "192.168.1.1"
       selector:
-        text:
+        text: null
+    name:
+      description: The DNS record name (e.g. sub.example.com).
+      example: sub.example.com
+      name: Name
+      required: true
+      selector:
+        text: null
     proxied:
-      name: Proxied
-      description: Whether the record is proxied by Cloudflare.
-      required: false
       default: true
-      selector:
-        boolean:
-    ttl:
-      name: TTL
-      description: Time to Live in seconds (1 for automatic).
+      description: Whether the record is proxied by Cloudflare.
+      name: Proxied
       required: false
+      selector:
+        boolean: null
+    ttl:
       default: 1
+      description: Time to Live in seconds (1 for automatic).
+      name: TTL
+      required: false
       selector:
         number:
-          min: 1
           max: 86400
-          step: 1
+          min: 1
           mode: box
-
-update_records:
-  name: Update DDNS Records
-  description: Manually trigger an update of the selected Cloudflare DNS records with the current public IP.
-
-generate_ssl_certificate:
-  name: Generate Self-Signed SSL Certificate
-  description: Generate a self-signed RSA X.509 certificate and private key in /ssl/ (replaces legacy openssl add-on).
-  fields:
-    website_name:
-      name: Website / Common Name (CN)
-      description: Domain or hostname for the certificate (e.g. ha.example.com).
+          step: 1
+    type:
+      description: The DNS record type (e.g. A, AAAA, CNAME, TXT).
+      example: A
+      name: Type
       required: true
-      example: "homeassistant.local"
       selector:
-        text:
+        text: null
+    zone_id:
+      description: The Cloudflare Zone ID.
+      example: f782b2d8e20acb5a4892e668d9d11973
+      name: Zone ID
+      required: true
+      selector:
+        text: null
+  name: Create DNS Record
+generate_ssl_certificate:
+  description: Generate a self-signed RSA X.509 certificate and private key in /ssl/
+    (replaces legacy openssl add-on).
+  fields:
     key_bits:
-      name: Key Size (bits)
       default: 4096
+      name: Key Size (bits)
       selector:
         number:
-          min: 2048
           max: 4096
+          min: 2048
           step: 2048
     valid_days:
-      name: Validity (days)
       default: 10000
+      name: Validity (days)
       selector:
         number:
-          min: 1
           max: 36500
+          min: 1
           step: 1
-
+    website_name:
+      description: Domain or hostname for the certificate (e.g. ha.example.com).
+      example: homeassistant.local
+      name: Website / Common Name (CN)
+      required: true
+      selector:
+        text: null
+  name: Generate Self-Signed SSL Certificate
 migrate_openssl_addon:
+  description: Import website_name from the deprecated openssl add-on, generate the
+    certificate, and stop the add-on.
   name: Migrate Legacy OpenSSL Add-on
-  description: Import website_name from the deprecated openssl add-on, generate the certificate, and stop the add-on.
+purge_cache:
+  description: Purge the Cloudflare cache for a given zone.
+  fields:
+    files:
+      description: Specific URLs to purge.
+      name: Files
+      required: false
+      selector:
+        object: null
+    purge_everything:
+      default: true
+      description: Purge all cached assets.
+      name: Purge everything
+      required: false
+      selector:
+        boolean: null
+    zone_id:
+      description: The Cloudflare Zone ID.
+      example: f782b2d8e20acb5a4892e668d9d11973
+      name: Zone ID
+      required: true
+      selector:
+        text: null
+  name: Purge Cache
+update_dns_record:
+  description: Update an existing DNS record in a Cloudflare zone.
+  fields:
+    content:
+      description: The DNS record content (e.g. IP address, target domain).
+      example: 192.168.1.1
+      name: Content
+      required: true
+      selector:
+        text: null
+    name:
+      description: The DNS record name (e.g. sub.example.com).
+      example: sub.example.com
+      name: Name
+      required: true
+      selector:
+        text: null
+    proxied:
+      default: true
+      description: Whether the record is proxied by Cloudflare.
+      name: Proxied
+      required: false
+      selector:
+        boolean: null
+    record_id:
+      description: The Cloudflare DNS Record ID.
+      example: b3e72d1c93a271a3b9d72c81f8291c
+      name: Record ID
+      required: true
+      selector:
+        text: null
+    ttl:
+      default: 1
+      description: Time to Live in seconds (1 for automatic).
+      name: TTL
+      required: false
+      selector:
+        number:
+          max: 86400
+          min: 1
+          mode: box
+          step: 1
+    type:
+      description: The DNS record type (e.g. A, AAAA, CNAME, TXT).
+      example: A
+      name: Type
+      required: true
+      selector:
+        text: null
+    zone_id:
+      description: The Cloudflare Zone ID.
+      example: f782b2d8e20acb5a4892e668d9d11973
+      name: Zone ID
+      required: true
+      selector:
+        text: null
+  name: Update DNS Record
+update_records:
+  description: Manually trigger an update of the selected Cloudflare DNS records with
+    the current public IP.
+  name: Update DDNS Records

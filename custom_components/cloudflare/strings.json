@@ -72,7 +72,7 @@
       },
       "privacy": {
         "title": "Data Processing & Privacy",
-        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
+        "description": "**{integration_name}** \u2014 Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
         "data": {
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
@@ -128,7 +128,7 @@
           "api_token": "Scoped Cloudflare API Token used to authenticate API requests.",
           "email": "Email address associated with your Cloudflare account.",
           "api_key": "Global API Key from your Cloudflare profile.",
-          "update_interval": "Polling interval in seconds between Cloudflare API refreshes (10–3600).",
+          "update_interval": "Polling interval in seconds between Cloudflare API refreshes (10\u20133600).",
           "enable_ddns": "Automatically update selected A records with your current public IPv4 address.",
           "metrics_url": "Optional local cloudflared Prometheus metrics endpoint URL for connector telemetry."
         },
@@ -156,6 +156,17 @@
       },
       "verify_token": {
         "description": "The following permissions were detected for your token:\n\n{permissions}\n\nClick SUBMIT to continue if you are satisfied with the detected capabilities."
+      },
+      "backup_init": {
+        "title": "Configure Backup",
+        "data": {
+          "auto_backup": "Automatic Backup before Update",
+          "backup_retention_days": "Backup retention period (days)"
+        },
+        "data_description": {
+          "auto_backup": "Saves a local backup under /config/backups before applying an update.",
+          "backup_retention_days": "Number of days to keep local backups before pruning older files."
+        }
       }
     }
   },

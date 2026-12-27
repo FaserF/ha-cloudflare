@@ -261,6 +261,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: CloudflareConfigEntry) -
         coordinator.data = {}
     entry.runtime_data = coordinator
 
+    from .backup_service import async_register_backup_service
+
+    async_register_backup_service(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     if not coordinator.data:
