@@ -72,7 +72,7 @@
       },
       "privacy": {
         "title": "Data Processing & Privacy",
-        "description": "**{integration_name}** \u2014 Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
         "data": {
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
@@ -128,7 +128,7 @@
           "api_token": "Scoped Cloudflare API Token used to authenticate API requests.",
           "email": "Email address associated with your Cloudflare account.",
           "api_key": "Global API Key from your Cloudflare profile.",
-          "update_interval": "Polling interval in seconds between Cloudflare API refreshes (10\u20133600).",
+          "update_interval": "Polling interval in seconds between Cloudflare API refreshes (10–3600).",
           "enable_ddns": "Automatically update selected A records with your current public IPv4 address.",
           "metrics_url": "Optional local cloudflared Prometheus metrics endpoint URL for connector telemetry."
         },
@@ -389,6 +389,10 @@
           }
         }
       }
+    },
+    "addon_stopped": {
+      "title": "Paired add-on {addon_name} is {state}",
+      "description": "The paired Home Assistant add-on **{addon_name}** (`{addon_slug}`) is currently **{state}**. This integration stays configured safely and resumes automatically once the add-on is started in **Settings → Add-ons**."
     }
   }
 }

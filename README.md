@@ -67,10 +67,12 @@ Homeassistant Integration to interact with Cloudflare Cloud with advanced featur
 | `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
 | `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `update_interval` | `options:init` | `option` | Update Interval (Seconds) |
+| `auto_backup` | `options:backup_init` | `option` | Automatic Backup before Update |
+| `backup_retention_days` | `options:backup_init` | `option` | Backup retention period (days) |
 
 ## 🔌 Services & Endpoints
 
-**Home Assistant Services:** `cloudflare.create_dns_record`, `cloudflare.generate_ssl_certificate`, `cloudflare.migrate_openssl_addon`, `cloudflare.purge_cache`, `cloudflare.update_dns_record`, `cloudflare.update_records`
+**Home Assistant Services:** `cloudflare.create_backup`, `cloudflare.create_dns_record`, `cloudflare.generate_ssl_certificate`, `cloudflare.migrate_openssl_addon`, `cloudflare.purge_cache`, `cloudflare.update_dns_record`, `cloudflare.update_records`
 
 ## 🔌 Integrations & Protocols
 
